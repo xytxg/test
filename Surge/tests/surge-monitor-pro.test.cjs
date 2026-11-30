@@ -1,9 +1,9 @@
-/* Surge Monitor Pro v4.0.0 simulated runtime tests (no dependencies).
+/* Surge Monitor Pro v4.1.0 simulated runtime tests (no dependencies).
  * node Surge/tests/surge-monitor-pro.test.cjs */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const filename=path.resolve(__dirname,'../scripts/surge-monitor-pro-v4.0.0.js');
+const filename=path.resolve(__dirname,'../scripts/surge-monitor-pro-v4.1.0.js');
 const source=fs.readFileSync(filename,'utf8');
 const entry=new vm.Script(source,{filename});
 const STORE='xy_surge_monitor_pro_v3', storage=new Map(), logs=[];
@@ -11,6 +11,10 @@ let now=1795592400000, boot=now-600000, mib=30, dns=140, active=18;
 let build='4500',ver='6.12.0',os='iOS',status=200,bad=false,failOnce=false;
 let bans=null;
 let requests=0,reloads=0,checks=0;
+let speedCalls=0, diagnosticCalls=0, otherCalls=0;
+let speedData={in:12800000,out:2400000,downloadSpeedHistory:[0,1000000,2000000,3000000],uploadSpeedHistory:[0,1000,2000,3000]};
+let diagnosticData={'log-level':'warning','log-file-size-limit':0,'debug-cpu-usage':false,'ponte-debug-notification':true};
+let hangSpeed=false;
 class FakeDate extends Date{
  constructor(...a){super(...(a.length?a:[now]));}
  static now(){return now;}
@@ -26,7 +30,7 @@ function metrics(){
   ...(bans===null?[]:['surge_active_bans '+bans])].join('\n');
 }
 function run(mode='panel',{button=false,view='glance',key='test-key',tap='refresh',
-eventName='profile-reloaded',lang='zh'}={}){
+eventName='profile-reloaded',lang='zh',speed='off',diagnostics=false}={}){
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(new Error('Missing $done '+mode)),3000);
   let finished=false;
@@ -35,7 +39,7 @@ eventName='profile-reloaded',lang='zh'}={}){
    Date:FakeDate,Promise,setTimeout,clearTimeout,console:{log:x=>logs.push(String(x))},
    $trigger:button?'button':'auto-interval',
    $argument:'mode='+mode+'&lang='+lang+'&view='+view+'&api_key='+key+'&tap='+tap+
-     '&api_port=6171&warn_mib=45&growth_mib=10',
+     '&api_port=6171&warn_mib=45&growth_mib=10&speed='+speed+'&diagnostics='+diagnostics,
    $event:{name:eventName},
    $environment:{system:os,'surge-version':ver,'surge-build':build},
    $persistentStore:{read:k=>storage.get(k)||null,write:(v,k)=>{storage.set(k,v);return true;}},
@@ -43,7 +47,9 @@ eventName='profile-reloaded',lang='zh'}={}){
     if(url==='/v1/traffic')cb({startTime:boot/1000});
     else if(url==='/v1/metrics'){requests++;cb(bad?{error:'unavailable'}:metrics());}
     else if(url==='/v1/profiles/reload'){reloads++;cb({success:true});}
-    else cb({error:'unknown endpoint'});
+    else if(url==='/v1/traffic/speed'){assert.equal(method,'GET');speedCalls++;if(!hangSpeed)cb(speedData);}
+    else if(url==='/v1/diagnostic-settings'){assert.equal(method,'GET');diagnosticCalls++;cb(diagnosticData);}
+    else {otherCalls++;cb({error:'unknown endpoint'});}
    },
    $httpClient:{get:(opt,cb)=>{
     requests++;
@@ -222,5 +228,52 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  ok(unknownLanguage.title.startsWith('内存 '),'Unknown language uses Chinese default');
  const defaultView=await run('panel',{view:'invalid'});
  ok(!defaultView.content.includes('Surge 6.'),'Unknown view falls back to glance');
- console.log('Surge Monitor Pro v4.0.0: '+checks+' assertions passed');
+
+ // New official APIs are strictly on-demand and independent of memory sampling.
+ const pre=storage.get(STORE), sp0=speedCalls, dg0=diagnosticCalls;
+ const passive=await run('panel',{speed:'tap',diagnostics:true,view:'detail'});
+ ok(speedCalls===sp0 && diagnosticCalls===dg0,'Automatic panel never polls new APIs');
+ ok(!passive.content.includes('MB/s'),'Automatic panel never presents old speed as live');
+ const liveSpeed=await run('panel',{button:true,speed:'tap'});
+ ok(liveSpeed.content.includes('↓ 12.8 MB/s · ↑ 2.40 MB/s'),'Official bytes/s formatted as decimal rates');
+ ok(speedCalls===sp0+1 && diagnosticCalls===dg0,'Only one optional speed read');
+ ok(storage.get(STORE)===pre,'Speed snapshot never persists');
+ const detailSpeed=await run('panel',{button:true,speed:'tap',view:'detail',diagnostics:true});
+ ok(detailSpeed.content.includes('下载 近4秒均 1.50 MB/s · 峰 3.00 MB/s'),'Download average and peak from actual 4 samples');
+ ok(detailSpeed.content.includes('上传 近4秒均 1.50 KB/s · 峰 3.00 KB/s'),'Upload history independently calculated');
+ ok(detailSpeed.content.includes('日志等级 warning') && detailSpeed.content.includes('日志大小限制 系统默认'),'Read-only diagnostic settings');
+ ok(detailSpeed.content.includes('CPU 调试 关闭') && detailSpeed.content.includes('Ponte 调试通知 开启'),'Boolean settings preserved');
+ ok(diagnosticCalls===dg0+1,'Diagnostics read once');
+ ok(storage.get(STORE)===pre,'Diagnostics never change historical storage');
+ const enSpeed=await run('panel',{button:true,speed:'tap',view:'detail',lang:'en',diagnostics:true});
+ ok(enSpeed.content.includes('Last 4s avg') && enSpeed.content.includes('CPU debug off'),'English optional views localized');
+ ok(!/[\u3400-\u9fff]/.test(enSpeed.title+enSpeed.content),'English optional view no Chinese text');
+ const oldApi={error:'unknown endpoint'};
+ speedData=oldApi;diagnosticData=oldApi;
+ const fallback=await run('panel',{button:true,speed:'tap',view:'detail',diagnostics:true});
+ ok(fallback.title.startsWith('实时内存 '),'Optional API error does not block memory');
+ ok(fallback.content.includes('网速暂不可读')&&fallback.content.includes('诊断设置暂不可读'),'Unsupported APIs explicitly unavailable');
+ ok(fallback['icon-color']!=='#FF9500' || (await run('panel',{button:true} ))['icon-color']==='#FF9500','Optional API error alone never raises memory warning');
+ speedData={in:0,out:0,downloadSpeedHistory:[0,0],uploadSpeedHistory:[0,0]};
+ const idle=await run('panel',{button:true,speed:'tap',view:'detail'});
+ ok(idle.content.includes('↓ 0 B/s · ↑ 0 B/s'),'Real zero is valid');
+ speedData={in:0,out:0,downloadSpeedHistory:[0,null],uploadSpeedHistory:[0,1000]};
+ const partial=await run('panel',{button:true,speed:'tap',view:'detail'});
+ ok(!partial.content.includes('下载 近')&&partial.content.includes('上传 近2秒'),'Malformed history is not treated as zero');
+ speedData={in:'12',out:1};
+ ok((await run('panel',{button:true,speed:'tap'})).content.includes('网速暂不可读'),'Invalid current numeric data rejected');
+ speedData={in:1,out:1,downloadSpeedHistory:Array(65).fill(1000),uploadSpeedHistory:Array(60).fill(0)};
+ const bounded=await run('panel',{button:true,speed:'tap',view:'detail'});
+ ok(bounded.content.includes('下载 近60秒均'),'History capped at last 60 seconds');
+ const sp1=speedCalls,dg1=diagnosticCalls;
+ await run('sample',{speed:'tap',diagnostics:true,view:'detail'});
+ await run('panel',{button:true,speed:'off',view:'glance',diagnostics:true});
+ await run('panel',{button:true,tap:'reload',speed:'tap',view:'detail',diagnostics:true});
+ ok(speedCalls===sp1&&diagnosticCalls===dg1,'Cron, disabled speed, non-detail diagnostics and reload add no optional requests');
+ ok(otherCalls===0,'No unexpected APIs');
+ hangSpeed=true;
+ const delayed=await run('panel',{button:true,speed:'tap'});
+ hangSpeed=false;
+ ok(delayed.title.startsWith('实时内存 ')&&delayed.content.includes('网速暂不可读'),'Optional timeout is isolated');
+ console.log('Surge Monitor Pro v4.1.0: '+checks+' assertions passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
