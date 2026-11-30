@@ -1,6 +1,13 @@
-# Surge Monitor Pro v4.2.0 — 流量统计与轻量诊断
+# Surge Monitor Pro v4.3.0 — 原生面板布局优化
 
-**升级基线：v4.1.0**。保留后台 Cron 与按钮实时读取、近 24 小时的历史、三种视图和相同安装链接。
+**升级基线：v4.2.0**。保留后台 Cron 与按钮实时读取、近 24 小时的历史、三种视图和相同安装链接。
+
+## v4.3.0
+
+- 原生面板中将本次流量提前，总量单独一行，上下行单独一行，避免在窄屏幕上形成过长的混合文本；内存标题、趋势、请求和运行状态仍保留。
+- 内存阈值、持续上涨、采样失败及手动操作结果放在正文前部，避免被详细信息淹没。正常状态不新增提示。
+- 不增加电池能耗估算、脚本耗电推测或新指标。Surge 官方电池用量页面有独立记录，但当前公开 HTTP API/脚本手册没有提供该页面的数值读取接口；实际电量仍从 Surge 原生诊断查看。
+- 保留原采样频率、请求次数、存储键、已记录累计量、实时网速、诊断和双语。面板仅使用 Surge 支持的原生文本、图标和颜色，不提供自定义 HTML 或图表。
 
 ## v4.2.0
 
@@ -62,7 +69,7 @@
 
 https://raw.githubusercontent.com/xytxg/test/main/Surge/Surge-Monitor-Pro.sgmodule
 
-在 Surge 中更新模块、再更新外部资源，确认所有入口指向 `surge-monitor-pro-v4.2.0.js`。原本在设备上设置的 `api_key`、`api_port`、`wake`、`tap`、`view` 等参数无需重填。若用户更重视续航，可自行设 `wake=false`。
+在 Surge 中更新模块、再更新外部资源，确认所有入口指向 `surge-monitor-pro-v4.3.0.js`。原本在设备上设置的 `api_key`、`api_port`、`wake`、`tap`、`view` 等参数无需重填。若用户更重视续航，可自行设 `wake=false`。
 
 默认 `view:glance` 保持极简；`compact` 增加版本及采样信息；`detail` 展示重载、低值、旧 Build 及 Mac 统计说明。Surge 原生 Panel 无法渲染自由布局、CSS 或网页卡片。
 
