@@ -1,9 +1,9 @@
-/* Surge Monitor Pro v4.1.0 simulated runtime tests (no dependencies).
+/* Surge Monitor Pro v4.2.0 simulated runtime tests (no dependencies).
  * node Surge/tests/surge-monitor-pro.test.cjs */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const filename=path.resolve(__dirname,'../scripts/surge-monitor-pro-v4.1.0.js');
+const filename=path.resolve(__dirname,'../scripts/surge-monitor-pro-v4.2.0.js');
 const source=fs.readFileSync(filename,'utf8');
 const entry=new vm.Script(source,{filename});
 const STORE='xy_surge_monitor_pro_v3', storage=new Map(), logs=[];
@@ -15,6 +15,7 @@ let speedCalls=0, diagnosticCalls=0, otherCalls=0;
 let speedData={in:12800000,out:2400000,downloadSpeedHistory:[0,1000000,2000000,3000000],uploadSpeedHistory:[0,1000,2000,3000]};
 let diagnosticData={'log-level':'warning','log-file-size-limit':0,'debug-cpu-usage':false,'ponte-debug-notification':true};
 let hangSpeed=false;
+let interfaces=[];
 class FakeDate extends Date{
  constructor(...a){super(...(a.length?a:[now]));}
  static now(){return now;}
@@ -27,10 +28,10 @@ function metrics(){
   'surge_active_requests '+active,'surge_dns_cache_entries '+dns,
   'surge_build_info{version="'+ver+'",build="'+build+'",system="'+os+'"} 1',
   'surge_policy_in_bytes_total{policy="DIRECT"} 1234',
-  ...(bans===null?[]:['surge_active_bans '+bans])].join('\n');
+  ...(bans===null?[]:['surge_active_bans '+bans]),...interfaces].join('\n');
 }
 function run(mode='panel',{button=false,view='glance',key='test-key',tap='refresh',
-eventName='profile-reloaded',lang='zh',speed='off',diagnostics=false}={}){
+eventName='profile-reloaded',lang='zh',speed='off',diagnostics=false,traffic='on'}={}){
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(new Error('Missing $done '+mode)),3000);
   let finished=false;
@@ -39,7 +40,7 @@ eventName='profile-reloaded',lang='zh',speed='off',diagnostics=false}={}){
    Date:FakeDate,Promise,setTimeout,clearTimeout,console:{log:x=>logs.push(String(x))},
    $trigger:button?'button':'auto-interval',
    $argument:'mode='+mode+'&lang='+lang+'&view='+view+'&api_key='+key+'&tap='+tap+
-     '&api_port=6171&warn_mib=45&growth_mib=10&speed='+speed+'&diagnostics='+diagnostics,
+     '&api_port=6171&warn_mib=45&growth_mib=10&speed='+speed+'&diagnostics='+diagnostics+'&traffic='+traffic,
    $event:{name:eventName},
    $environment:{system:os,'surge-version':ver,'surge-build':build},
    $persistentStore:{read:k=>storage.get(k)||null,write:(v,k)=>{storage.set(k,v);return true;}},
@@ -275,5 +276,59 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  const delayed=await run('panel',{button:true,speed:'tap'});
  hangSpeed=false;
  ok(delayed.title.startsWith('实时内存 ')&&delayed.content.includes('网速暂不可读'),'Optional timeout is isolated');
- console.log('Surge Monitor Pro v4.1.0: '+checks+' assertions passed');
+
+ // Official interface counters appear after the required gauges and policy series.
+ function iface(name,down,up) {
+   return ['surge_interface_in_bytes_total{interface="'+name+'"} '+down,
+           'surge_interface_out_bytes_total{interface="'+name+'"} '+up];
+ }
+ tick(6);boot=now;build='4505';bans=0;mib=27;
+ interfaces=[...iface('Wi-Fi',2000000000,300000000),...iface('Cellular',1000000000,200000000)];
+ const q0=requests;
+ await run('start');
+ ok(requests===q0+1,'Traffic reuses one metrics request');
+ ok(saved().trafficSnapshot.down===3000000000&&saved().trafficSnapshot.up===500000000,'All interface directions summed, policy ignored');
+ panel=await run();
+ ok(panel.content.includes('本次流量 3.50 GB · ↓ 3.00 GB ↑ 500.00 MB'),'Cached session usage displayed');
+ ok(requests===q0+1,'No extra automatic API requests');
+ ok(panel.content.split('\n').length<=6,'Glance remains compact with traffic');
+ const trafficState=storage.get(STORE);
+ interfaces=[...iface('Wi-Fi',3000000000,400000000),...iface('Cellular',1000000000,200000000)];
+ panel=await run('panel',{button:true,view:'detail'});
+ ok(panel.content.includes('本次流量 4.60 GB'),'Manual refresh uses new totals');
+ ok(panel.content.includes('已记录累计 4.60 GB'),'Live cumulative preview');
+ ok(storage.get(STORE)===trafficState,'Manual traffic read remains read-only');
+ tick(6);await run('sample');
+ ok(saved().trafficLedger.down===4000000000,'Monotonic sampled high-water');
+ interfaces=[...iface('Wi-Fi',1000000000,100000000)];
+ tick(6);await run('sample');
+ ok(saved().trafficSnapshot.down===1000000000&&saved().trafficLedger.down===4000000000,'Disappearing interface does not inflate recorded total');
+ tick(6);boot=now;
+ interfaces=iface('Wi-Fi',500000000,100000000);
+ await run('start');
+ ok(saved().trafficLedger.closedDown===4000000000&&saved().trafficLedger.closedUp===600000000,'Prior observed session retained on confirmed reboot');
+ panel=await run('panel',{view:'detail'});
+ ok(panel.content.includes('本次流量 600.00 MB')&&panel.content.includes('已记录累计 5.20 GB'),'Session and recorded total clearly distinct');
+ ok(panel.content.includes('上次采样耗时'),'Sample wall-clock duration available');
+ const eng=await run('panel',{view:'detail',lang:'en'});
+ ok(eng.content.includes('Recorded total 5.20 GB')&&!/[\u3400-\u9fff]/.test(eng.title+eng.content),'English traffic display');
+ interfaces=iface('Wi-Fi',0,0);
+ panel=await run('panel',{button:true});
+ ok(panel.content.includes('本次流量 0 B'),'Valid idle counters show zero');
+ for(const broken of [
+   ['surge_interface_in_bytes_total{interface="Wi-Fi"} 100'],
+   [...iface('Wi-Fi',100,50),...iface('Wi-Fi',100,50)],
+   [...iface('Wi-Fi',100,50),...iface('Cellular','NaN',50)],
+   [...iface('Wi-Fi',100,50),'surge_interface_in_bytes_total{interface="bad"} -2']
+ ]){
+   interfaces=broken;
+   panel=await run('panel',{button:true,view:'detail'});
+   ok(panel.content.includes('本次流量暂不可读')&&panel.title.startsWith('实时内存'),'Invalid interface rows do not poison memory or fabricate usage');
+ }
+ interfaces=[];tick(6);await run('sample');
+ ok(saved().trafficSnapshot===null&&saved().trafficLedger.closedDown===4000000000,'Missing counters clear snapshot, retain recorded total');
+ interfaces=iface('Wi-Fi',100,20);
+ panel=await run('panel',{button:true,traffic:'off',view:'detail'});
+ ok(!panel.content.includes('本次流量')&&!panel.content.includes('已记录累计'),'Traffic off hides both totals');
+ console.log('Surge Monitor Pro v4.2.0: '+checks+' assertions passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
