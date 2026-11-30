@@ -1,9 +1,9 @@
-/* Surge Monitor Pro v4.2.0 simulated runtime tests (no dependencies).
+/* Surge Monitor Pro v4.3.0 simulated runtime tests (no dependencies).
  * node Surge/tests/surge-monitor-pro.test.cjs */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const filename=path.resolve(__dirname,'../scripts/surge-monitor-pro-v4.2.0.js');
+const filename=path.resolve(__dirname,'../scripts/surge-monitor-pro-v4.3.0.js');
 const source=fs.readFileSync(filename,'utf8');
 const entry=new vm.Script(source,{filename});
 const STORE='xy_surge_monitor_pro_v3', storage=new Map(), logs=[];
@@ -289,7 +289,7 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  ok(requests===q0+1,'Traffic reuses one metrics request');
  ok(saved().trafficSnapshot.down===3000000000&&saved().trafficSnapshot.up===500000000,'All interface directions summed, policy ignored');
  panel=await run();
- ok(panel.content.includes('本次流量 3.50 GB · ↓ 3.00 GB ↑ 500.00 MB'),'Cached session usage displayed');
+ ok(panel.content.includes('本次流量 3.50 GB\n↓ 3.00 GB · ↑ 500.00 MB'),'Cached session usage displayed');
  ok(requests===q0+1,'No extra automatic API requests');
  ok(panel.content.split('\n').length<=6,'Glance remains compact with traffic');
  const trafficState=storage.get(STORE);
@@ -330,5 +330,19 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  interfaces=iface('Wi-Fi',100,20);
  panel=await run('panel',{button:true,traffic:'off',view:'detail'});
  ok(!panel.content.includes('本次流量')&&!panel.content.includes('已记录累计'),'Traffic off hides both totals');
- console.log('Surge Monitor Pro v4.2.0: '+checks+' assertions passed');
+
+ tick(6);interfaces=iface('Wi-Fi',3000000000,200000000);mib=29;await run('sample');
+ const layoutState=storage.get(STORE), layoutCalls=requests;
+ panel=await run();
+ ok(panel.content.startsWith('本次流量 3.20 GB\n↓ 3.00 GB · ↑ 200.00 MB'),'Short native traffic rows take priority');
+ ok(panel.content.indexOf('本次流量')<panel.content.indexOf('请求'),'Network overview before supporting metrics');
+ ok(panel.content.split('\n').length<=6,'Normal glance fits six rows');
+ ok(storage.get(STORE)===layoutState&&requests===layoutCalls,'Layout adds no data access');
+ const enLayout=await run('panel',{lang:'en'});
+ ok(enLayout.content.startsWith('Session traffic 3.20 GB\n↓ 3.00 GB · ↑ 200.00 MB'),'English follows same layout');
+ mib=50;panel=await run('panel',{button:true,view:'detail'});
+ ok(panel.content.startsWith('内存达到预警线'),'Important warning stays above details');
+ ok(panel.content.includes('已记录累计'),'Detailed cumulative preserved');
+ ok(!/电池电量|电量消耗|Battery energy/.test(panel.content),'No fabricated energy values');
+ console.log('Surge Monitor Pro v4.3.0: '+checks+' assertions passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
