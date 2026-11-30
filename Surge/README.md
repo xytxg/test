@@ -1,6 +1,15 @@
-# Surge Monitor Pro v4.0.0 — 原生界面与双语维护版
+# Surge Monitor Pro v4.1.0 — 官方实时网速与设备诊断
 
-**升级基线：v3.9.0**。保留后台 Cron 与按钮实时读取、近 24 小时的历史、三种视图和相同安装链接。
+**升级基线：v4.0.0**。保留后台 Cron 与按钮实时读取、近 24 小时的历史、三种视图和相同安装链接。
+
+## v4.1.0
+
+- 新增 `speed:tap`（默认）：仅在点击面板刷新时通过内置 `$httpAPI` GET `/v1/traffic/speed` 读取所有接口的实时上下行，按十进制 B/s、KB/s、MB/s 显示。不是主动测速，也不是代理节点最大带宽。自动面板刷新、Cron 和重载动作均不查询网速；`speed:off` 可关闭。
+- 详细视图显示最近至多 60 个每秒采样的实际平均值和峰值，按数组真实长度标注秒数；缺失/异常的历史不补零。只显示点击时取得的快照，下一次自动缓存刷新不展示旧网速。
+- 新增 `diagnostics:false`（默认）；设置 true 且 `view:detail` 时，仅手动刷新通过 GET `/v1/diagnostic-settings` 展示日志等级、日志文件大小限制、CPU 调试及 Ponte 调试通知。不会 POST、开启调试或修改设备设置；官方响应未列出的内存调试字段不推测。
+- 新接口官方支持 iOS 6.1.0+、Mac 6.13.0+。旧版、格式异常、超时等情况显示暂不可读，不影响原内存监控。使用本机内部 JSON API，不额外传输 API Key。可选请求与内存请求并行，各自超时保护。
+- 网速和诊断均不写入历史、不增加后台请求或定时任务。继续保留六分钟内存采样、60 秒自动缓存面板、版本锁定、双语及原存储键。
+- 接口字段与单位依据 [Surge HTTP API 官方手册](https://manual.nssurge.com/tools/http-api.html)；本版本未在真实设备上验证新接口。
 
 ## v4.0.0
 
@@ -44,7 +53,7 @@
 
 https://raw.githubusercontent.com/xytxg/test/main/Surge/Surge-Monitor-Pro.sgmodule
 
-在 Surge 中更新模块、再更新外部资源，确认所有入口指向 `surge-monitor-pro-v4.0.0.js`。原本在设备上设置的 `api_key`、`api_port`、`wake`、`tap`、`view` 等参数无需重填。若用户更重视续航，可自行设 `wake=false`。
+在 Surge 中更新模块、再更新外部资源，确认所有入口指向 `surge-monitor-pro-v4.1.0.js`。原本在设备上设置的 `api_key`、`api_port`、`wake`、`tap`、`view` 等参数无需重填。若用户更重视续航，可自行设 `wake=false`。
 
 默认 `view:glance` 保持极简；`compact` 增加版本及采样信息；`detail` 展示重载、低值、旧 Build 及 Mac 统计说明。Surge 原生 Panel 无法渲染自由布局、CSS 或网页卡片。
 
