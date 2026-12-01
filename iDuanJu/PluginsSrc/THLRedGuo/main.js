@@ -16,7 +16,7 @@ const text = (value) => typeof value === 'string' ? value.trim() : '';
 async function page(path) {
   const response = await host.http.get(SITE + path, {
     headers: { 'User-Agent': UA, Accept: 'text/html' },
-    timeout: 9,
+    timeout: 15_000, // iDuanJu expects milliseconds.
   });
   if (response.status === 404) throw host.error('E_NOT_FOUND', '红果官网没有这个页面');
   if (response.status === 429) throw host.error('E_RATE_LIMIT', '红果官网请求过多');
