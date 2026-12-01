@@ -2,11 +2,11 @@
   "schema": 1,
   "id": "com.xytxg.thlredguo.web",
   "name": "THL 红果 · 官网预览",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "author": {
     "name": "网页适配"
   },
-  "description": "适配 THLRedGuo 的红果网页源。支持分类和目录内搜索，播放红果官网公开提供的首集预览。",
+  "description": "沿用红果官网预览，加入旧版 iDuanJu 红果的热播榜、新剧榜和题材分类。播放仅限官网公开预览。",
   "type": "shortdrama",
   "adult": false,
   "language": [
@@ -36,7 +36,7 @@
   },
   "integrity": {
     "files": {
-      "main.js": "sha256-rZxqKSTasvJ12hA9L4SPTiRZSB0m0Wk7cDxMe6YbRJw="
+      "main.js": "sha256-TVi+uT1HQf54M9c683SLvwJmK73L4SQs5IQ+DBrjpCE="
     }
   }
 }

@@ -1,8 +1,24 @@
 const SITE = 'https://hongguoduanju.com';
 const CATEGORIES = [
-  { id: 'real-drama', name: '真人剧' },
-  { id: 'comic-drama', name: '漫剧' },
-  { id: 'ai-drama', name: 'AI剧' },
+  { id: 'real-drama', name: '真人剧', path: '/category/real-drama' },
+  { id: 'comic-drama', name: '漫剧', path: '/category/comic-drama' },
+  { id: 'ai-drama', name: 'AI剧', path: '/category/ai-drama' },
+  { id: 'rank:hot-drama', name: '热播榜', isRank: true, path: '/rank/hot-drama' },
+  { id: 'rank:new-drama', name: '新剧榜', isRank: true, path: '/rank/new-drama' },
+  ...[
+    ['real-drama', 'romance', '都市爱情'],
+    ['real-drama', 'comeback', '逆袭'],
+    ['real-drama', 'suspense', '悬疑'],
+    ['real-drama', 'costume', '古装'],
+    ['real-drama', 'period', '年代'],
+    ['real-drama', 'cute-kids', '萌宝'],
+    ['real-drama', 'comedy', '喜剧'],
+    ['real-drama', 'growth', '成长'],
+    ['comic-drama', 'romance', '漫剧·爱情'],
+    ['ai-drama', 'romance', 'AI剧·爱情'],
+  ].map(([kind, topic, name]) => ({
+    id: `type:${kind}:${topic}`, name, path: `/category/${kind}/${topic}`,
+  })),
 ];
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15';
 const catalog = new Map();
@@ -44,9 +60,11 @@ function getPageData(html, field) {
       let data;
       try { data = JSON.parse(html.slice(start, i + 1)); }
       catch (_) { throw host.error('E_PARSE', '红果网页数据不是有效的 JSON'); }
-      const route = Object.values(data.loaderData || {}).find((value) =>
-        value && Object.prototype.hasOwnProperty.call(value, field));
-      if (route && route.isSuccess !== false) return route;
+      const route = Object.values(data.loaderData || {})
+        .filter((value) => value && value.isSuccess !== false)
+        .flatMap((value) => [value, value.content])
+        .find((value) => value && value.isSuccess !== false && Object.prototype.hasOwnProperty.call(value, field));
+      if (route) return route;
       break;
     }
   }
@@ -55,13 +73,16 @@ function getPageData(html, field) {
 
 function asCard(raw) {
   if (!raw) return null;
-  const id = String(raw.series_id || '');
-  const title = text(raw.series_name || raw.series_title);
+  const id = String(raw.series_id || raw.seriesId || '');
+  const title = text(raw.series_name || raw.series_title || raw.title);
   if (!seriesID(id) || !title) return null;
+  const episodeCount = Number(raw.episode_cnt ?? raw.episodeCount) || 0;
   return {
-    id, title, cover: text(raw.series_cover),
-    remarks: text(raw.episode_right_text), episodeCount: Number(raw.episode_cnt) || 0,
-    orientation: 'portrait', tags: list(raw.tags),
+    id, title, cover: text(raw.series_cover || raw.cover), episodeCount,
+    remarks: text(raw.episode_right_text || raw.heatText || raw.scoreText) || (episodeCount > 0 ? `全${episodeCount}集` : ''),
+    rank: Number(raw.rank) || undefined,
+    orientation: 'portrait', tags: list(raw.tags), badges: list(raw.statusTags),
+    actors: list(raw.celebrities).map((actor) => text(actor?.nickname)).filter(Boolean),
   };
 }
 
@@ -84,16 +105,16 @@ async function home() {
   const rows = list(data.homeSections).flatMap((section) => list(section.video_list));
   const items = collect(rows.concat(list(data.bannerList)));
   homeLoaded = true;
-  return { categories: CATEGORIES, items };
+  return { categories: CATEGORIES.map(({ path, ...category }) => category), items };
 }
 
 async function category({ id, page: requested, offset }) {
-  if (!CATEGORIES.some((entry) => entry.id === id)) {
-    throw host.error('E_NOT_FOUND', '找不到红果分类');
-  }
+  const entry = CATEGORIES.find((category) => category.id === id);
+  if (!entry) throw host.error('E_NOT_FOUND', '找不到红果分类');
   const number = Math.max(1, Math.floor(Number(offset || requested) || 1));
-  const data = getPageData(await page(`/category/${id}?page=${number}`), 'recommendList');
-  const items = collect(list(data.recommendList));
+  const field = entry.isRank ? 'rankList' : 'recommendList';
+  const data = getPageData(await page(`${entry.path}?page=${number}`), field);
+  const items = collect(list(data[field]));
   const current = Number(data.pagination?.pageNum) || number;
   return {
     items, page: current, nextOffset: current + 1,
