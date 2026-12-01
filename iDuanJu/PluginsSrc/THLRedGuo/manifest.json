@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "com.xytxg.thlredguo.web",
+  "name": "THL 红果 · 官网预览",
+  "version": "1.0.0",
+  "author": {
+    "name": "网页适配"
+  },
+  "description": "适配 THLRedGuo 的红果网页源。支持分类和目录内搜索，播放红果官网公开提供的首集预览。",
+  "type": "shortdrama",
+  "adult": false,
+  "language": [
+    "zh"
+  ],
+  "minAppVersion": "1.5",
+  "entry": "main.js",
+  "permissions": {
+    "http": [
+      "hongguoduanju.com"
+    ],
+    "media": [
+      "hongguoduanju.com",
+      "*.byteimg.com",
+      "*.douyinpic.com"
+    ]
+  },
+  "capabilities": [
+    "home",
+    "category",
+    "search",
+    "detail",
+    "play"
+  ],
+  "update": {
+    "url": "https://raw.githubusercontent.com/xytxg/test/main/iDuanJu/PluginsSrc/THLRedGuo/manifest.json"
+  },
+  "integrity": {
+    "files": {
+      "main.js": "sha256-Hfsx76JNeXKzTygpUVReM+3T9b5FfHBjlrJLFUj1uCw="
+    }
+  }
+}

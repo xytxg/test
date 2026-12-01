@@ -1,0 +1,47 @@
+{
+  "manifest": {
+    "schema": 1,
+    "id": "com.xytxg.thlredguo.web",
+    "name": "THL 红果 · 官网预览",
+    "version": "1.0.0",
+    "author": {
+      "name": "网页适配"
+    },
+    "description": "适配 THLRedGuo 的红果网页源。支持分类和目录内搜索，播放红果官网公开提供的首集预览。",
+    "type": "shortdrama",
+    "adult": false,
+    "language": [
+      "zh"
+    ],
+    "minAppVersion": "1.5",
+    "entry": "main.js",
+    "permissions": {
+      "http": [
+        "hongguoduanju.com"
+      ],
+      "media": [
+        "hongguoduanju.com",
+        "*.byteimg.com",
+        "*.douyinpic.com"
+      ]
+    },
+    "capabilities": [
+      "home",
+      "category",
+      "search",
+      "detail",
+      "play"
+    ],
+    "update": {
+      "url": "https://raw.githubusercontent.com/xytxg/test/main/iDuanJu/PluginsSrc/THLRedGuo/manifest.json"
+    },
+    "integrity": {
+      "files": {
+        "main.js": "sha256-Hfsx76JNeXKzTygpUVReM+3T9b5FfHBjlrJLFUj1uCw="
+      }
+    }
+  },
+  "files": {
+    "main.js": "const SITE = 'https://hongguoduanju.com';\nconst CATEGORIES = [\n  { id: 'real-drama', name: '真人剧' },\n  { id: 'comic-drama', name: '漫剧' },\n  { id: 'ai-drama', name: 'AI剧' },\n];\nconst UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15';\nconst catalog = new Map();\nlet homeLoaded = false;\n\nconst seriesID = (id) => /^\\d{10,30}$/.test(id);\nconst episodeID = (id) => /^(?:v1_[\\w-]{8,100}|\\d{10,30})$/.test(id);\nconst list = (value) => Array.isArray(value) ? value : [];\nconst text = (value) => typeof value === 'string' ? value.trim() : '';\n\nasync function page(path) {\n  const response = await host.http.get(SITE + path, {\n    headers: { 'User-Agent': UA, Accept: 'text/html' },\n    timeout: 9,\n  });\n  if (response.status === 404) throw host.error('E_NOT_FOUND', '红果官网没有这个页面');\n  if (response.status === 429) throw host.error('E_RATE_LIMIT', '红果官网请求过多');\n  if (response.status !== 200) throw host.error('E_HTTP', `红果官网返回 HTTP ${response.status}`);\n  if (typeof response.body !== 'string') throw host.error('E_PARSE', '红果官网没有返回网页');\n  return response.body;\n}\n\nfunction getPageData(html, field) {\n  const marker = /\\b_ROUTER_DATA\\s*=\\s*(\\{)/.exec(html);\n  if (!marker) throw host.error('E_PARSE', '找不到红果网页数据');\n  const start = marker.index + marker[0].length - 1;\n  let depth = 0;\n  let quoted = false;\n  for (let i = start; i < html.length; i++) {\n    const char = html[i];\n    if (quoted) {\n      if (char === '\\\\') i++;\n      else if (char === '\"') quoted = false;\n    } else if (char === '\"') {\n      quoted = true;\n    } else if (char === '{') {\n      depth++;\n    } else if (char === '}' && --depth === 0) {\n      let data;\n      try { data = JSON.parse(html.slice(start, i + 1)); }\n      catch (_) { throw host.error('E_PARSE', '红果网页数据不是有效的 JSON'); }\n      const route = Object.values(data.loaderData || {}).find((value) =>\n        value && Object.prototype.hasOwnProperty.call(value, field));\n      if (route && route.isSuccess !== false) return route;\n      break;\n    }\n  }\n  throw host.error('E_PARSE', '红果官网未返回所需内容');\n}\n\nfunction asCard(raw) {\n  if (!raw) return null;\n  const id = String(raw.series_id || '');\n  const title = text(raw.series_name || raw.series_title);\n  if (!seriesID(id) || !title) return null;\n  return {\n    id, title, cover: text(raw.series_cover),\n    remarks: text(raw.episode_right_text), episodeCount: Number(raw.episode_cnt) || 0,\n    orientation: 'portrait', tags: list(raw.tags),\n  };\n}\n\nfunction collect(rows) {\n  const items = new Map();\n  for (const raw of rows) {\n    const item = asCard(raw);\n    if (item && !items.has(item.id)) {\n      items.set(item.id, item);\n      catalog.delete(item.id);\n      catalog.set(item.id, item);\n    }\n  }\n  while (catalog.size > 800) catalog.delete(catalog.keys().next().value);\n  return Array.from(items.values());\n}\n\nasync function home() {\n  const data = getPageData(await page('/'), 'homeSections');\n  const rows = list(data.homeSections).flatMap((section) => list(section.video_list));\n  const items = collect(rows.concat(list(data.bannerList)));\n  homeLoaded = true;\n  return { categories: CATEGORIES, items };\n}\n\nasync function category({ id, page: requested, offset }) {\n  if (!CATEGORIES.some((entry) => entry.id === id)) {\n    throw host.error('E_NOT_FOUND', '找不到红果分类');\n  }\n  const number = Math.max(1, Math.floor(Number(offset || requested) || 1));\n  const data = getPageData(await page(`/category/${id}?page=${number}`), 'recommendList');\n  const items = collect(list(data.recommendList));\n  const current = Number(data.pagination?.pageNum) || number;\n  return {\n    items, page: current, nextOffset: current + 1,\n    hasMore: items.length > 0 && current === number && current < Number(data.pagination?.totalPages),\n  };\n}\n\nasync function search({ keyword, page: requested }) {\n  const query = text(keyword).toLowerCase();\n  const number = Math.max(1, Math.floor(Number(requested) || 1));\n  if (!query) return { items: [], page: number, hasMore: false };\n  if (!homeLoaded) await home();\n  const matches = Array.from(catalog.values()).filter((item) => item.title.toLowerCase().includes(query));\n  const size = 30;\n  return { items: matches.slice((number - 1) * size, number * size), page: number, hasMore: matches.length > number * size };\n}\n\nasync function detail({ id }) {\n  if (!seriesID(id)) throw host.error('E_NOT_FOUND', '剧集编号无效');\n  const route = getPageData(await page(`/detail?series_id=${id}`), 'seriesDetail');\n  const data = route.seriesDetail;\n  const item = asCard(data);\n  if (!item || item.id !== id) throw host.error('E_NOT_FOUND', '红果官网未返回该剧集');\n  const first = String(list(data.vid_list)[0] || '');\n  const lines = episodeID(first) ? [{ name: '官网预览', episodes: [{ id: first, name: '第 1 集预览' }] }] : [];\n  return {\n    title: item.title, cover: item.cover, desc: text(data.series_intro), tags: item.tags,\n    totalEps: item.episodeCount, episodeLabel: item.remarks,\n    cast: list(data.celebrities).filter((actor) => actor && text(actor.nickname)).map((actor) => ({\n      name: text(actor.nickname), avatar: text(actor.avatar),\n    })),\n    rating: Number(route.seriesSocialInfo?.rating) || 0,\n    lines,\n  };\n}\n\nasync function play({ id, episodeId }) {\n  if (!seriesID(id) || !episodeID(episodeId)) throw host.error('E_NOT_FOUND', '分集编号无效');\n  const path = `/player/${id}/${episodeId}`;\n  const html = await page(path);\n  const video = host.html.parse(html, SITE + path).selectFirst('video[src]');\n  const source = text(video?.attr('src'));\n  const expectedPath = `/video/public/${episodeId}/`;\n  const relative = source.startsWith(SITE + '/') ? source.slice(SITE.length) : source;\n  if (!relative.startsWith(expectedPath) || !/^\\d{3,4}p\\.mp4$/.test(relative.slice(expectedPath.length))) {\n    throw host.error('E_PREVIEW_UNAVAILABLE', '红果官网未提供这部剧的公开预览');\n  }\n  return {\n    streams: [{\n      name: '官网预览', url: SITE + relative, format: 'mp4',\n      headers: { Referer: SITE + path, 'User-Agent': UA },\n    }],\n  };\n}\n\nexport default { home, category, search, detail, play };\n"
+  }
+}
