@@ -1,0 +1,99 @@
+name: iDuanJu XY source bundle
+
+on:
+  push:
+    branches: [iduanju-source-bundle]
+    paths:
+      - '.github/workflows/iduanju-sources-ios.yml'
+      - 'iDuanJu/SourceBundle/**'
+      - 'iDuanJu/PluginsSrc/THLRedGuo/THLRedGuo.idjplugin'
+      - 'iDuanJu/STV/Resources/Plugins/*.idjplugin'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: iduanju-sources-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 75
+    env:
+      UPSTREAM_SHA: c51d61b5074a2dd9a2f7d6d0284b7713b391e24a
+      IPA_NAME: STV-XY-1.0.8b16-sources-unsigned.ipa
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: my-name-is-alan/iDuanJu
+          ref: ${{ env.UPSTREAM_SHA }}
+          path: upstream
+          persist-credentials: false
+      - name: Apply source bundle
+        run: |
+          set -euo pipefail
+          patch="$GITHUB_WORKSPACE/iDuanJu/SourceBundle/source-bundle.patch"
+          git -C upstream apply --check "$patch"
+          git -C upstream apply "$patch"
+          git -C upstream diff --quiet -- STV/Playback/ STV/Plugins/PluginProviders.swift
+          resources=upstream/STV/Resources
+          mkdir -p "$resources"
+          cp iDuanJu/SourceBundle/XYPluginSubscriptions.json "$resources/"
+          cp iDuanJu/PluginsSrc/THLRedGuo/THLRedGuo.idjplugin "$resources/"
+          for name in jm18comic komikindo manga18fx; do
+            cp "iDuanJu/STV/Resources/Plugins/${name}.idjplugin" "$resources/"
+          done
+          cp upstream/LICENSE "$resources/iDuanJu-GPL-3.0.txt"
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Install XcodeGen
+        run: command -v xcodegen >/dev/null || brew install xcodegen
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/org.swift.swiftpm
+            upstream/DerivedDataRelease/SourcePackages
+          key: iduanju-sources-${{ runner.os }}-${{ runner.arch }}-${{ env.UPSTREAM_SHA }}
+      - name: Build unsigned IPA
+        working-directory: upstream
+        env:
+          STV_RUN_TESTS: '0'
+          STV_BUILD_SIMULATOR: '0'
+          STV_PKG_NAME: XY-1.0.8b16-sources
+        run: bash scripts/package.sh "$RUNNER_TEMP/iduanju-sources"
+      - name: Validate IPA and bundled sources
+        run: python3 iDuanJu/SourceBundle/verify-ipa.py "$RUNNER_TEMP/iduanju-sources/$IPA_NAME" upstream/STV/Resources
+      - name: Publish IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          dist="$RUNNER_TEMP/iduanju-sources"
+          tag="iduanju-xy-1.0.8-sources-${GITHUB_RUN_NUMBER}"
+          (cd "$dist" && shasum -a 256 "$IPA_NAME" > SHA256SUMS.txt)
+          cat > "$RUNNER_TEMP/source-release.md" <<'NOTES'
+          i短剧 XY 1.0.8（build 16）基于 iDuanJu 1.0.8 正式版。
+
+          - 「我的 → 插件 → 订阅」预置多多短剧清单，共 45 个条目，包括多多红果和黄果短剧。
+          - 「推荐插件」提供旧版附带的三款漫画插件和 THL 红果官网预览。
+          - 按片源点「安装」即可使用 iDuanJu 的原生播放和选集流程。第三方片源可用性由对应上游决定。
+
+          最低 iOS 16。IPA 未签名，需自行重签安装。
+          NOTES
+          printf '\n上游 GPL-3.0 源码: https://github.com/my-name-is-alan/iDuanJu/tree/%s\n' "$UPSTREAM_SHA" >> "$RUNNER_TEMP/source-release.md"
+          printf '集成补丁和资源清单: https://github.com/%s/tree/%s/iDuanJu/SourceBundle\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> "$RUNNER_TEMP/source-release.md"
+          gh release create "$tag" --target "$GITHUB_SHA" --title 'i短剧 XY 1.0.8 · 片源集成 · 未签名 IPA' \
+            --notes-file "$RUNNER_TEMP/source-release.md" --prerelease "$dist/$IPA_NAME" "$dist/SHA256SUMS.txt"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: iduanju-source-build-logs
+          path: ${{ runner.temp }}/iduanju-sources/logs/
+          if-no-files-found: ignore

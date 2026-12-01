@@ -1,0 +1,64 @@
+diff --git a/STV/Plugins/PluginStore.swift b/STV/Plugins/PluginStore.swift
+index 93717ae..0670695 100644
+--- a/STV/Plugins/PluginStore.swift
++++ b/STV/Plugins/PluginStore.swift
+@@ -124,16 +124,33 @@ final class PluginStore: ObservableObject {
+     private var indexURL: URL { PluginPaths.root.appendingPathComponent("index.json") }
+     private let d = UserDefaults.standard
+     static let subsKey = "stv.plugins.subscriptions"
++    private static let importedSubscriptionsKey = "stv.plugins.xy.importedBundledSubscriptions"
+ 
+     private init() {
+         if let data = try? Data(contentsOf: indexURL), let list = try? JSONDecoder().decode([InstalledPlugin].self, from: data) { plugins = list }
+         subscriptions = d.data(forKey: Self.subsKey).flatMap { try? JSONDecoder().decode([PluginSubscription].self, from: $0) } ?? []
++        importBundledSubscriptions()
+         publish()
+         #if DEBUG
+         DebugPlugins.seedIfRequested(self)
+         #endif
+     }
+ 
++    private func importBundledSubscriptions() {
++        guard !d.bool(forKey: Self.importedSubscriptionsKey),
++              let resource = Bundle.main.url(forResource: "XYPluginSubscriptions", withExtension: "json"),
++              let data = try? Data(contentsOf: resource),
++              let presets = try? JSONDecoder().decode([PluginSubscription].self, from: data) else { return }
++
++        var knownURLs = Set(subscriptions.map(\.url))
++        let additions = presets.filter { knownURLs.insert($0.url).inserted }
++        if !additions.isEmpty {
++            subscriptions.append(contentsOf: additions)
++            saveSubs()
++        }
++        d.set(true, forKey: Self.importedSubscriptionsKey)
++    }
++
+     private func publish() {
+         Self.snapLock.lock()
+         Self.snap = Dictionary(uniqueKeysWithValues: plugins.map { ($0.id, $0) })
+diff --git a/project.yml b/project.yml
+index 64940ee..54ad9bc 100644
+--- a/project.yml
++++ b/project.yml
+@@ -39,10 +39,10 @@ targets:
+       - package: MPVKit
+         product: MPVKit
+     settings:
+-      PRODUCT_BUNDLE_IDENTIFIER: com.local.STV
++      PRODUCT_BUNDLE_IDENTIFIER: com.xylyra.iduanju
+       GENERATE_INFOPLIST_FILE: YES
+       MARKETING_VERSION: "1.0.8"
+-      CURRENT_PROJECT_VERSION: "9"
++      CURRENT_PROJECT_VERSION: "16"
+       SWIFT_EMIT_LOC_STRINGS: YES
+       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+       ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+@@ -64,7 +64,7 @@ targets:
+     info:
+       path: STV/Info.plist
+       properties:
+-        CFBundleDisplayName: i短剧
++        CFBundleDisplayName: i短剧 XY
+         CFBundleShortVersionString: $(MARKETING_VERSION)
+         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+         UIFileSharingEnabled: true
