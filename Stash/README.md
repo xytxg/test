@@ -1,6 +1,6 @@
 # Surge-EN → Stash 兼容版
 
-基于 [Rabbit-Spec/Surge 的 Surge-EN.conf](https://github.com/Rabbit-Spec/Surge/blob/Master/Conf/Spec/Surge-EN.conf)（当前参考 2026-11-20 / v6.0.1）；转换为 **Stash 原生 YAML**，保留核心分流策略、6 地区自动测速组、服务组及原规则优先级。
+基于 [Rabbit-Spec/Surge 的 Surge-EN.conf](https://github.com/Rabbit-Spec/Surge/blob/Master/Conf/Spec/Surge-EN.conf)（当前参考 2026-11-29 / v6.0.3）；转换为 **Stash 原生 YAML**，保留核心分流策略、6 地区自动测速组、服务组及原规则优先级。
 
 ## 导入主配置
 Stash → 配置文件 → 从 URL 下载：
@@ -34,7 +34,7 @@ Stash 支持在覆写文件中合并 `proxy-providers` 字典，地区测速组�
 
 ## 注意事项
 
-本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-11-27。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
+本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-01。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
 
 原作者：Rabbit-Spec；本转换版本仅作兼容性适配，规则来源与版权归原作者所有。
 
@@ -191,3 +191,16 @@ Proxy 域名新增精确域名 `assets.monetizationos.com`、后缀 `butterfly-e
 ChinaCIDR 新增 144、移除 74 条文本网段，共 9759 条（含 IPv4/IPv6 网段拆分及合并），已重新生成 ipcidr/text 快照。China 新增 9、移除 1 条后缀，共 6431 条，现有远程 domain/text provider 可直接加载。其余 22 个规则文件仅更新时间戳；主配置、AIGC、TikTok 和 ProxyIP 快照语义不变。
 
 已逐条检查同一上游提交的 18 个完整规则源及全部 6 个快照的语义覆盖，通过 YAML 结构、策略引用与循环、RULE-SET/provider/目标、分流优先级、MATCH 兜底、域名/IP/classical 语法及 20 个公开资源 URL 访问和内容一致性检查。仅静态检查，未进行 Stash 实机测试。现有策略组、6 地区筛选、DNS、HTTP 重写、固定导入链接和私人订阅本地覆写方式保持不变。
+
+
+### 2026-12-01 规则源恢复与 v6.0.3 适配
+
+跟进上游 `9a44749278e86b292ebb226d017a4d223d6b2fc6`。此前 `Forbidden` 异常内容已消失；上游调整了规则来源并大幅精简多项服务规则，按最新完整源内容同步，不把异常期间的大量删除当作有效规则发布。主配置仅版本说明和 China 适配发生变化。
+
+China 已由 DOMAIN-SET 改为 RULE-SET：110262 条中 110261 条精确域名/后缀转换为本仓库 `ChinaDomain.txt`（domain/text），1 条 `DOMAIN-KEYWORD,sleep.pokemon` 完整保留于 `ChinaOther.txt`（classical/text）；两个 provider 在原 China 位置连续指向 DIRECT，保持与其他策略的优先级，避免将关键词误转成后缀或把 11 万条域名加载为 classical。
+
+重新生成 AIGC（421 条，含原样保留的 DOMAIN-WILDCARD 和 4 条 ASN）、TikTok（10 条）及 Proxy 快照（27313 条：27298 条域名、14 条 IP、1 条其他规则）。ChinaCIDR 9759 条语义不变，保留现有快照。直接引用的服务规则均按同一提交完整核对，保留上游删除、缩减及新增语义，不恢复旧源已删除的规则。
+
+通过 YAML 重复键/结构、21 个策略组引用及循环、20 个 provider 与 31 条规则的引用及优先级、唯一 MATCH 兜底、全部 18 个完整规则源（含 LAN 依赖）的语法检查，以及 8 个快照的逐条语义覆盖检查。公开资源读取与 Git blob SHA 一致性校验完成；新增资源在提交后、切换 main 前验证。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入 URL 和私人订阅本地覆写方法保持不变。
+
+适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)、[规则类型](https://stash.wiki/rules/rule-types)。

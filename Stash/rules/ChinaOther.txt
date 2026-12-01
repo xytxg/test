@@ -1,0 +1,5 @@
+# ChinaOther.txt - Stash compatible rules
+# Exact domains and suffixes retain upstream semantics. Other rules kept separately.
+# Upstream: https://github.com/Rabbit-Spec/Surge/tree/Master/Rules
+# Snapshot generated 2026-12-01; re-generate after upstream updates.
+DOMAIN-KEYWORD,sleep.pokemon
