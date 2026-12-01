@@ -130,23 +130,48 @@ async function detail({ id }) {
   };
 }
 
-async function play({ id, episodeId }) {
-  if (!seriesID(id) || !episodeID(episodeId)) throw host.error('E_NOT_FOUND', '分集编号无效');
-  const path = `/player/${id}/${episodeId}`;
-  const html = await page(path);
-  const video = host.html.parse(html, SITE + path).selectFirst('video[src]');
-  const source = text(video?.attr('src'));
+function publicPreviewURL(value, episodeId) {
+  const source = text(value);
   const expectedPath = `/video/public/${episodeId}/`;
   const relative = source.startsWith(SITE + '/') ? source.slice(SITE.length) : source;
-  if (!relative.startsWith(expectedPath) || !/^\d{3,4}p\.mp4$/.test(relative.slice(expectedPath.length))) {
-    throw host.error('E_PREVIEW_UNAVAILABLE', '红果官网未提供这部剧的公开预览');
+  return relative.startsWith(expectedPath) && /^\d{3,4}p\.mp4$/.test(relative.slice(expectedPath.length))
+    ? SITE + relative : '';
+}
+
+function readPreview(html, path, episodeId) {
+  const structuredData = /<script\b[^>]*\btype\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi;
+  for (const [, json] of html.matchAll(structuredData)) {
+    let data;
+    try { data = JSON.parse(json); } catch (_) { continue; }
+    for (const entry of [data, ...list(data?.['@graph'])]) {
+      if (entry?.['@type'] !== 'VideoObject') continue;
+      const url = publicPreviewURL(entry.contentUrl, episodeId);
+      if (url) return url;
+    }
   }
-  return {
-    streams: [{
-      name: '官网预览', url: SITE + relative, format: 'mp4',
-      headers: { Referer: SITE + path, 'User-Agent': UA },
-    }],
-  };
+
+  const document = host.html.parse(html, SITE + path);
+  for (const node of document.select('video[src], video source[src]')) {
+    const url = publicPreviewURL(node.attr('src'), episodeId);
+    if (url) return url;
+  }
+  return '';
+}
+
+async function play({ id, episodeId }) {
+  if (!seriesID(id) || !episodeID(episodeId)) throw host.error('E_NOT_FOUND', '分集编号无效');
+  const seriesPath = `/player/${id}`;
+  for (const path of [`${seriesPath}/${episodeId}`, seriesPath]) {
+    let html;
+    try { html = await page(path); }
+    catch (error) {
+      if (error.code === 'E_NOT_FOUND') continue;
+      throw error;
+    }
+    const url = readPreview(html, path, episodeId);
+    if (url) return { streams: [{ name: '官网预览', url, format: 'mp4', headers: { Referer: SITE + path, 'User-Agent': UA } }] };
+  }
+  throw host.error('E_PREVIEW_UNAVAILABLE', '红果官网当前未提供这一集的公开预览，可以在官网查看该剧');
 }
 
 export default { home, category, search, detail, play };

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "com.xytxg.thlredguo.web",
   "name": "THL 红果 · 官网预览",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": {
     "name": "网页适配"
   },
@@ -36,7 +36,7 @@
   },
   "integrity": {
     "files": {
-      "main.js": "sha256-Q9ROdgj4cnZ+lCOc1/tDXvgjvwYQLW7aGfEHwUB04FI="
+      "main.js": "sha256-rZxqKSTasvJ12hA9L4SPTiRZSB0m0Wk7cDxMe6YbRJw="
     }
   }
 }
