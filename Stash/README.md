@@ -34,7 +34,7 @@ Stash 支持在覆写文件中合并 `proxy-providers` 字典，地区测速组�
 
 ## 注意事项
 
-本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-01。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
+本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-03。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
 
 原作者：Rabbit-Spec；本转换版本仅作兼容性适配，规则来源与版权归原作者所有。
 
@@ -204,3 +204,10 @@ China 已由 DOMAIN-SET 改为 RULE-SET：110262 条中 110261 条精确域名/�
 通过 YAML 重复键/结构、21 个策略组引用及循环、20 个 provider 与 31 条规则的引用及优先级、唯一 MATCH 兜底、全部 18 个完整规则源（含 LAN 依赖）的语法检查，以及 8 个快照的逐条语义覆盖检查。公开资源读取与 Git blob SHA 一致性校验完成；新增资源在提交后、切换 main 前验证。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入 URL 和私人订阅本地覆写方法保持不变。
 
 适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)、[规则类型](https://stash.wiki/rules/rule-types)。
+
+
+### 2026-12-03 规则同步
+
+跟进上游 `6e3f1a04ff08db581e7955dca18d246d5163d523`（2026-12-02 23:50）：AIGC 新增 grokusercontent.com、spacexsi.com 两条后缀，移除一条旧精确域名，共 422 条；Proxy 域名新增 1 条后缀、移除 4 条精确域名，共 27295 条，14 条 IP 和 1 条关键词不变；China 域名新增 8 条后缀、移除 2 条后缀，共 110267 条，1 条关键词不变。已更新对应三个兼容快照，精确域名、后缀、关键词含义与源规则逐条对应。其余规则文件仅更新时间戳，未重写语义不变的快照。新增的可选 Surge Host/Sub-Sync 脚本、说明及旧 Whatsapp 文件清理不影响本配置。
+
+已核对同一上游提交的全部 18 个完整规则源（含 LAN）、8 个快照语义覆盖和域名/IP/classical 语法、YAML 重复键与结构、21 个策略组引用及循环、20 个 provider 和 31 条规则的引用、优先级及唯一 MATCH 兜底；21 个公开资源 URL 已验证可访问，源文件与 Git blob SHA 一致，新快照发布前按提交 URL 再次核验。仅静态检查，未进行 Stash 实机测试。主配置、策略组、6 地区筛选、DNS、HTTP 重写、固定导入链接与私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)、[规则类型](https://stash.wiki/rules/rule-types)。
