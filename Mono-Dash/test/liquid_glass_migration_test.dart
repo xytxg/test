@@ -32,7 +32,7 @@ void main() {
         ),
       ),
     );
-    expect(tester.getSize(find.byType(GlassButton)), const Size.square(34));
+    expect(tester.getSize(find.byType(GlassButton)), const Size.square(40));
   });
 
   testWidgets('app toggles use blue premium glass switches', (tester) async {

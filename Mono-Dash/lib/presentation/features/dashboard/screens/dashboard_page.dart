@@ -40,7 +40,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
   void initState() {
     super.initState();
     _ticker = createTicker((elapsed) {
-      if (elapsed < _lastFrame || elapsed - _lastFrame >= const Duration(milliseconds: 33)) {
+      if (elapsed < _lastFrame || elapsed - _lastFrame >= Duration(milliseconds: _monitorMode == 1 ? 200 : 33)) {
         _lastFrame = elapsed;
         _nowNotifier.value = DateTime.now();
       }
@@ -97,13 +97,14 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
     if (value != 2) _refreshCurrentIfActive();
   }
 
-  Widget _buildMonitorControls(BuildContext context, DateTime? sampledAt) {
+  Widget _buildMonitorControls(BuildContext context, DateTime? sampledAt, bool stale) {
     final zh = Localizations.localeOf(context).languageCode == 'zh';
     final time = sampledAt == null ? '—' : '${sampledAt.hour.toString().padLeft(2, '0')}:${sampledAt.minute.toString().padLeft(2, '0')}:${sampledAt.second.toString().padLeft(2, '0')}';
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [Expanded(child: Text(zh ? '实时监控' : 'Live monitor', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700))), Text('${zh ? '采样' : 'Sample'} $time', style: TextStyle(fontSize: 12, color: CupertinoColors.secondaryLabel.resolveFrom(context)))]),
+        if (stale) Padding(padding: const EdgeInsets.only(top: 8), child: Text(zh ? '连接异常，正在显示上次成功采样' : 'Connection failed; showing last successful sample', style: TextStyle(color: CupertinoColors.systemOrange.resolveFrom(context), fontSize: 12))),
         const SizedBox(height: 10),
         CupertinoSlidingSegmentedControl<int>(groupValue: _monitorMode, children: {0: Text(zh ? '实时 · 1秒' : 'Live · 1s'), 1: Text(zh ? '节能 · 5秒' : 'Eco · 5s'), 2: Text(zh ? '暂停' : 'Paused')}, onValueChanged: (value) {if (value != null) _setMonitorMode(value);}),
         if (widget.onOpenTab != null) ...[
@@ -147,7 +148,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
           onRefresh: () =>
               ref.read(dashboardControllerProvider.notifier).refresh(),
         ),
-        SliverToBoxAdapter(child: _buildMonitorControls(context, asyncData.valueOrNull?.now)),
+        SliverToBoxAdapter(child: _buildMonitorControls(context, asyncData.valueOrNull?.now, asyncData.valueOrNull?.stale ?? false)),
         asyncData.when(
           data: (data) => DashboardContent(
             state: data,

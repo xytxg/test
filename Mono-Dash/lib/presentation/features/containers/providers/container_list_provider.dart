@@ -35,39 +35,13 @@ class ContainerListController
   final _searchDebounce = Debouncer();
   bool _statsPollingEnabled = true;
   bool _statsRequestInFlight = false;
+  int _listRevision = 0;
+  bool _listRequestInFlight = false;
 
-  Future<void> _init() async {
-    final nextState = await AsyncValue.guard(() async {
-      final repo = await ref.read(containerRepositoryProvider.future);
-      if (!mounted) return const ContainerListState();
-
-      final results = await Future.wait([
-        repo.getStatus(),
-        repo.searchContainers(state: 'all', page: 1),
-        repo.getContainerResourceStats(),
-      ]);
-      if (!mounted) return const ContainerListState();
-
-      final status = results[0] as dynamic;
-      final searchResult = results[1] as dynamic;
-      final stats = results[2] as List<ContainerResourceStatsDto>;
-      final statsMap = {for (var s in stats) s.containerID: s};
-
-      _startStatsPolling();
-
-      return ContainerListState(
-        containers: searchResult.items,
-        total: searchResult.total,
-        statusSummary: status,
-        stats: statsMap,
-      );
-    });
-
-    if (!mounted) return;
-    state = nextState;
-  }
+  Future<void> _init() => _fetchFirstPage(initial: true);
 
   void setStatsPolling(bool enabled) {
+    if (_statsPollingEnabled == enabled) return;
     _statsPollingEnabled = enabled;
     if (enabled) {
       _startStatsPolling();
@@ -79,216 +53,130 @@ class ContainerListController
   void _startStatsPolling() {
     _statsTimer?.cancel();
     if (!_statsPollingEnabled) return;
+    _statsTimer = Timer.periodic(const Duration(seconds: 5), (_) => _poll());
+  }
 
-    _statsTimer = Timer.periodic(const Duration(seconds: 5), (timer) async {
-      if (!mounted || !_statsPollingEnabled) {
-        timer.cancel();
-        return;
-      }
-      if (sheetRouteTracker.hasActiveSheet || _statsRequestInFlight) {
-        return;
-      }
-      final lifecycle = WidgetsBinding.instance.lifecycleState;
-      if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
-      _statsRequestInFlight = true;
-      try {
-        final current = state.valueOrNull;
-        if (current == null) return;
-
-        final repo = await ref.read(containerRepositoryProvider.future);
-        // ponytail: fetch all loaded pages in one request to avoid shrinking
-        // the list and triggering scroll bounce-back
-        final loadedCount = current.page * current.pageSize;
-        final results = await Future.wait([
-          repo.getStatus(),
-          repo.searchContainers(
-            page: 1,
-            pageSize: loadedCount,
-            state: current.filterState,
-            name: current.searchQuery,
-          ),
-          repo.getContainerResourceStats(),
-        ]);
-
-        final status = results[0] as dynamic;
-        final searchResult = results[1] as dynamic;
-        final stats = results[2] as List<ContainerResourceStatsDto>;
-        final statsMap = {for (var s in stats) s.containerID: s};
-
-        if (!mounted || !_statsPollingEnabled) return;
-        final latest = state.valueOrNull;
-        if (latest == null) return;
-        // 请求期间用户若改了筛选/关键字/翻页，丢弃本轮结果避免错写
-        if (latest.filterState != current.filterState ||
-            latest.searchQuery != current.searchQuery ||
-            latest.page != current.page) {
-          return;
-        }
-
-        state = AsyncValue.data(
-          latest.copyWith(
-            containers: searchResult.items,
-            total: searchResult.total,
-            statusSummary: status,
-            stats: statsMap,
-            page: current.page,
-            isLoadingMore: false,
-          ),
-        );
-      } catch (_) {
-        // 轮询中忽略列表 / 统计接口错误，避免打断用户浏览
-      } finally {
-        _statsRequestInFlight = false;
-      }
-    });
+  Future<void> _poll() async {
+    if (!mounted || !_statsPollingEnabled || _statsRequestInFlight ||
+        _listRequestInFlight || sheetRouteTracker.hasActiveSheet) return;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
+    final current = state.valueOrNull;
+    if (current == null || current.isLoadingMore) return;
+    final revision = _listRevision;
+    _statsRequestInFlight = true;
+    try {
+      final repo = await ref.read(containerRepositoryProvider.future);
+      if (!mounted || revision != _listRevision) return;
+      final (status, search, stats) = await (
+        repo.getStatus(),
+        repo.searchContainers(page: 1, pageSize: current.page * current.pageSize,
+          state: current.filterState, name: current.searchQuery),
+        repo.getContainerResourceStats(),
+      ).wait;
+      if (!mounted || !_statsPollingEnabled || revision != _listRevision ||
+          _listRequestInFlight || sheetRouteTracker.hasActiveSheet) return;
+      final latest = state.valueOrNull;
+      if (latest == null || latest.isLoadingMore || latest.page != current.page) return;
+      state = AsyncValue.data(latest.copyWith(
+        containers: search.items, total: search.total, statusSummary: status,
+        stats: {for (final stat in stats) stat.containerID: stat},
+      ));
+    } catch (_) {
+      // Retain the last successful list when a background poll fails.
+    } finally {
+      _statsRequestInFlight = false;
+    }
   }
 
   @override
   void dispose() {
+    _listRevision++;
     _statsTimer?.cancel();
     _searchDebounce.dispose();
     super.dispose();
   }
 
-  Future<void> refresh() async {
-    final currentState = state.valueOrNull;
-    if (currentState == null) {
-      return _init();
-    }
+  Future<void> refresh() => _fetchFirstPage();
 
+  Future<void> _fetchFirstPage({bool initial = false}) async {
+    if (!mounted) return;
+    final current = state.valueOrNull ?? const ContainerListState();
+    final revision = ++_listRevision;
+    _listRequestInFlight = true;
     try {
       final repo = await ref.read(containerRepositoryProvider.future);
-      if (!mounted) return;
-
-      final results = await Future.wait([
-        repo.getStatus(),
-        repo.searchContainers(
-          page: 1, // Refresh always goes back to page 1 but keeps filters
-          pageSize: currentState.pageSize,
-          state: currentState.filterState,
-          name: currentState.searchQuery,
-        ),
-      ]);
-      if (!mounted) return;
-
-      final status = results[0] as dynamic;
-      final searchResult = results[1] as dynamic;
+      if (!mounted || revision != _listRevision) return;
       final shouldFetchStats = !sheetRouteTracker.hasActiveSheet;
-      final statsMap = shouldFetchStats
-          ? {
-              for (var s in await repo.getContainerResourceStats())
-                s.containerID: s,
-            }
-          : currentState.stats;
-      if (!mounted) return;
-
-      state = AsyncValue.data(
-        currentState.copyWith(
-          containers: searchResult.items,
-          total: searchResult.total,
-          statusSummary: status,
-          stats: statsMap,
-          page: 1,
-        ),
-      );
-    } catch (e, st) {
-      if (!mounted) return;
-      state = AsyncValue.error(e, st);
+      final (status, search, stats) = await (
+        repo.getStatus(),
+        repo.searchContainers(page: 1, pageSize: current.pageSize,
+          state: current.filterState, name: current.searchQuery),
+        shouldFetchStats ? repo.getContainerResourceStats().then<Map<String, ContainerResourceStatsDto>>(
+          (items) => {for (final stat in items) stat.containerID: stat},
+          onError: (Object error, StackTrace stack) => current.stats,
+        ) : Future.value(current.stats),
+      ).wait;
+      if (!mounted || revision != _listRevision) return;
+      final latest = state.valueOrNull ?? current;
+      state = AsyncValue.data(latest.copyWith(
+        containers: search.items, total: search.total, statusSummary: status,
+        stats: stats, page: 1, isLoadingMore: false,
+      ));
+      if (initial || _statsTimer == null || !_statsTimer!.isActive) _startStatsPolling();
+    } catch (error, stack) {
+      if (!mounted || revision != _listRevision) return;
+      state = AsyncValue.error(error, stack);
+    } finally {
+      if (revision == _listRevision) _listRequestInFlight = false;
     }
   }
 
   Future<void> loadMore() async {
-    final currentState = state.valueOrNull;
-    if (currentState == null ||
-        currentState.isLoadingMore ||
-        currentState.containers.length >= currentState.total) {
-      return;
-    }
-
-    state = AsyncValue.data(currentState.copyWith(isLoadingMore: true));
-
+    if (!mounted || _listRequestInFlight) return;
+    final current = state.valueOrNull;
+    if (current == null || current.isLoadingMore ||
+        current.containers.length >= current.total) return;
+    final revision = ++_listRevision;
+    _listRequestInFlight = true;
+    state = AsyncValue.data(current.copyWith(isLoadingMore: true));
     try {
       final repo = await ref.read(containerRepositoryProvider.future);
-      if (!mounted) return;
-
-      final searchResult = await repo.searchContainers(
-        page: currentState.page + 1,
-        pageSize: currentState.pageSize,
-        state: currentState.filterState,
-        name: currentState.searchQuery,
-      );
-      if (!mounted) return;
-
-      state = AsyncValue.data(
-        currentState.copyWith(
-          containers: [...currentState.containers, ...searchResult.items],
-          page: currentState.page + 1,
-          isLoadingMore: false,
-        ),
-      );
-    } catch (e, st) {
-      if (!mounted) return;
-      state = AsyncValue.error(e, st);
+      if (!mounted || revision != _listRevision) return;
+      final search = await repo.searchContainers(page: current.page + 1,
+        pageSize: current.pageSize, state: current.filterState, name: current.searchQuery);
+      if (!mounted || revision != _listRevision) return;
+      final latest = state.valueOrNull;
+      if (latest == null) return;
+      final seen = latest.containers.map((c) => c.containerID).toSet();
+      state = AsyncValue.data(latest.copyWith(
+        containers: [...latest.containers, ...search.items.where((c) => seen.add(c.containerID))],
+        total: search.total, page: current.page + 1, isLoadingMore: false,
+      ));
+    } catch (_) {
+      if (!mounted || revision != _listRevision) return;
+      final latest = state.valueOrNull;
+      if (latest != null) state = AsyncValue.data(latest.copyWith(isLoadingMore: false));
+    } finally {
+      if (revision == _listRevision) _listRequestInFlight = false;
     }
   }
 
-  void filter(String filterState) async {
-    final currentState = state.valueOrNull;
-    if (currentState == null) return;
-
-    state = AsyncValue.data(
-      currentState.copyWith(filterState: filterState, page: 1),
-    );
-
-    _triggerFetch();
+  void filter(String filterState) {
+    final current = state.valueOrNull;
+    if (current == null || current.filterState == filterState) return;
+    state = AsyncValue.data(current.copyWith(filterState: filterState, page: 1, isLoadingMore: false));
+    unawaited(_fetchFirstPage());
   }
 
   void search(String query) {
     _searchDebounce(() {
-      final currentState = state.valueOrNull;
-      if (currentState == null) return;
-
-      state = AsyncValue.data(
-        currentState.copyWith(searchQuery: query, page: 1),
-      );
-
-      _triggerFetch();
+      if (!mounted) return;
+      final current = state.valueOrNull;
+      if (current == null || current.searchQuery == query) return;
+      state = AsyncValue.data(current.copyWith(searchQuery: query, page: 1, isLoadingMore: false));
+      unawaited(_fetchFirstPage());
     });
-  }
-
-  Future<void> _triggerFetch() async {
-    final currentState = state.valueOrNull;
-    if (currentState == null) return;
-
-    try {
-      final repo = await ref.read(containerRepositoryProvider.future);
-      if (!mounted) return;
-
-      final results = await Future.wait([
-        repo.getStatus(),
-        repo.searchContainers(
-          page: 1,
-          pageSize: currentState.pageSize,
-          state: currentState.filterState,
-          name: currentState.searchQuery,
-        ),
-      ]);
-      if (!mounted) return;
-
-      final status = results[0] as dynamic;
-      final searchResult = results[1] as dynamic;
-
-      state = AsyncValue.data(
-        currentState.copyWith(
-          containers: searchResult.items,
-          total: searchResult.total,
-          statusSummary: status,
-        ),
-      );
-    } catch (e, st) {
-      if (!mounted) return;
-      state = AsyncValue.error(e, st);
-    }
   }
 
   void sortBy(ContainerSortType sortType) {

@@ -26,7 +26,8 @@ class ContainerMonitor extends _$ContainerMonitor {
       _timer?.cancel();
     });
 
-    Future.microtask(_fetchStats);
+    final generation = _generation;
+    Future.microtask(() { if (!_disposed && generation == _generation) _fetchStats(); });
 
     return const ContainerMonitorState();
   }
@@ -68,7 +69,7 @@ class ContainerMonitor extends _$ContainerMonitor {
   }
 
   void setInterval(int seconds) {
-    if (state.intervalSeconds == seconds) return;
+    if (seconds < 1 || seconds > 3600 || state.intervalSeconds == seconds) return;
     state = state.copyWith(intervalSeconds: seconds);
     _startPolling(seconds);
   }

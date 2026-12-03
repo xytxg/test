@@ -15,7 +15,7 @@ class ApiCompatibility {
   const ApiCompatibility._();
 
   static final Map<Object, Map<String, String>> _variantCache =
-      HashMap<Object, Map<String, String>>();
+      HashMap<Object, Map<String, String>>.identity();
 
   /// Release endpoint choices when the owning network client is closed.
   static void clearScope(Object scope) => _variantCache.remove(scope);
@@ -86,6 +86,9 @@ class ApiCompatibility {
   }) {
     if (cacheScope == null || cacheKey == null) return;
     final scopeCache = _variantCache.putIfAbsent(cacheScope, () => {});
+    if (scopeCache.length >= 128 && !scopeCache.containsKey(cacheKey)) {
+      scopeCache.remove(scopeCache.keys.first);
+    }
     scopeCache[cacheKey] = variant.name;
   }
 

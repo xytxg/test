@@ -206,8 +206,9 @@ class _FilesPageState extends ConsumerState<FilesPage> {
         final targetOffset =
             nextState.scrollOffsets[nextState.currentPath] ?? 0.0;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (_scrollController.hasClients) {
-            _scrollController.jumpTo(targetOffset);
+          if (mounted && _scrollController.hasClients) {
+            final position = _scrollController.position;
+            _scrollController.jumpTo(targetOffset.clamp(position.minScrollExtent, position.maxScrollExtent).toDouble());
           }
         });
       }

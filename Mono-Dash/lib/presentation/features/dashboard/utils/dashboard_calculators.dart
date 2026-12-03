@@ -19,7 +19,9 @@ class NetworkSpeedSeries {
     DateTime now,
   ) {
     final windowStart = now.subtract(historyWindow);
-    return [...history.where((item) => item.time.isAfter(windowStart)), point];
+    final retained = history.where((item) => item.time.isAfter(windowStart) && item.time.isBefore(point.time)).toList(growable: true);
+    if (retained.length >= 150) retained.removeRange(0, retained.length - 149);
+    return [...retained, point];
   }
 
   static ({List<SpeedPoint> download, List<SpeedPoint> upload}) appendWithGapCheck({
@@ -45,8 +47,8 @@ class NetworkSpeedSeries {
       }
     }
 
-    down = appendPoint(down, SpeedPoint(downloadSpeed < 0 ? 0 : downloadSpeed, now), now);
-    up = appendPoint(up, SpeedPoint(uploadSpeed < 0 ? 0 : uploadSpeed, now), now);
+    down = appendPoint(down, SpeedPoint(!downloadSpeed.isFinite || downloadSpeed < 0 ? 0 : downloadSpeed, now), now);
+    up = appendPoint(up, SpeedPoint(!uploadSpeed.isFinite || uploadSpeed < 0 ? 0 : uploadSpeed, now), now);
 
     return (download: down, upload: up);
   }
@@ -58,7 +60,7 @@ class DiskIoRateCalculator {
     DashboardCurrent current,
     double seconds,
   ) {
-    if (seconds <= 0) return const DiskIoRate.zero();
+    if (!seconds.isFinite || seconds <= 0) return const DiskIoRate.zero();
 
     final readBytesDelta = current.ioReadBytes - previous.ioReadBytes;
     final writeBytesDelta = current.ioWriteBytes - previous.ioWriteBytes;

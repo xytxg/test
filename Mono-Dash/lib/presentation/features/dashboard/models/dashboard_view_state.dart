@@ -15,6 +15,7 @@ class DashboardViewState {
     required this.selectedNetOption,
     required this.ioRate,
     required this.lastFetchMs,
+    this.stale = false,
   });
 
   final Dashboard dashboard;
@@ -27,6 +28,7 @@ class DashboardViewState {
   final String selectedNetOption;
   final DiskIoRate ioRate;
   final int lastFetchMs;
+  final bool stale;
 
   DashboardViewState copyWith({
     Dashboard? dashboard,
@@ -39,6 +41,7 @@ class DashboardViewState {
     String? selectedNetOption,
     DiskIoRate? ioRate,
     int? lastFetchMs,
+    bool? stale,
   }) {
     return DashboardViewState(
       dashboard: dashboard ?? this.dashboard,
@@ -51,6 +54,7 @@ class DashboardViewState {
       selectedNetOption: selectedNetOption ?? this.selectedNetOption,
       ioRate: ioRate ?? this.ioRate,
       lastFetchMs: lastFetchMs ?? this.lastFetchMs,
+      stale: stale ?? this.stale,
     );
   }
 

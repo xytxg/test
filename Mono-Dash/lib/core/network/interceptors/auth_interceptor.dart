@@ -18,10 +18,14 @@ class AuthInterceptor extends Interceptor {
   static const _headerTimestamp = '1Panel-Timestamp';
 
   String _apiKey;
+  String? _cachedTimestamp;
+  String? _cachedToken;
 
   /// 切换 API Key（服务器切换时调用）。
   void updateApiKey(String apiKey) {
     _apiKey = apiKey;
+    _cachedTimestamp = null;
+    _cachedToken = null;
   }
 
   @override
@@ -33,7 +37,11 @@ class AuthInterceptor extends Interceptor {
 
     final timestamp =
         (DateTime.now().millisecondsSinceEpoch ~/ 1000).toString();
-    final token = _sign(_apiKey, timestamp);
+    if (_cachedTimestamp != timestamp || _cachedToken == null) {
+      _cachedTimestamp = timestamp;
+      _cachedToken = _sign(_apiKey, timestamp);
+    }
+    final token = _cachedToken!;
 
     options.headers[_headerToken] = token;
     options.headers[_headerTimestamp] = timestamp;

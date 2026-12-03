@@ -148,7 +148,9 @@ class _ServersPageState extends ConsumerState<ServersPage> with RouteAware, Widg
     final servers = ref.read(serversNotifierProvider).valueOrNull;
     if (servers == null || servers.isEmpty) return;
     for (final server in servers) {
-      ref.invalidate(serverDashboardSnapshotProvider(server.id));
+      if (!ref.read(serverDashboardSnapshotProvider(server.id)).isLoading) {
+        ref.invalidate(serverDashboardSnapshotProvider(server.id));
+      }
     }
   }
 

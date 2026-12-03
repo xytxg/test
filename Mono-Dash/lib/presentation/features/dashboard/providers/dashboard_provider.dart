@@ -27,12 +27,21 @@ class DashboardController extends _$DashboardController {
   bool _refreshPending = false;
   bool _disposed = false;
   int _selectionRevision = 0;
+  int _generation = 0;
+  DashboardCurrent? _rateBaseline;
+  DateTime? _rateBaselineTime;
   DateTime? _lastDataPointTime;
 
   @override
   Future<DashboardViewState> build() async {
     _disposed = false;
-    ref.onDispose(() => _disposed = true);
+    final generation = ++_generation;
+    _refreshingBase = false;
+    _refreshingCurrent = false;
+    _refreshPending = false;
+    _rateBaseline = null;
+    _rateBaselineTime = null;
+    ref.onDispose(() { _disposed = true; _generation++; });
     final repo = await ref.watch(dashboardRepositoryProvider.future);
     final options = await Future.wait([
       _loadOptions(repo.getMonitorIoOptions),
@@ -47,7 +56,11 @@ class DashboardController extends _$DashboardController {
       netOption: selectedNetOption,
     );
     final now = DateTime.now();
-    _lastDataPointTime = now;
+    if (generation == _generation && !_disposed) {
+      _lastDataPointTime = now;
+      _rateBaseline = dashboard.current;
+      _rateBaselineTime = now;
+    }
     return DashboardViewState(
       dashboard: dashboard,
       downloadHistory: NetworkSpeedSeries.initialHistory(now),
@@ -82,24 +95,25 @@ class DashboardController extends _$DashboardController {
     _refreshingBase = true;
     final previous = state.requireValue;
     final revision = _selectionRevision;
+    final generation = _generation;
     try {
       final repo = await ref.read(dashboardRepositoryProvider.future);
       final base = await repo.getDashboardBase(
         ioOption: previous.selectedIoOption,
         netOption: previous.selectedNetOption,
       );
-      if (_disposed || revision != _selectionRevision) return;
+      if (_disposed || generation != _generation || revision != _selectionRevision) return;
       final latest = state.valueOrNull;
       if (latest == null) return;
       state = AsyncValue.data(latest.copyWith(
         dashboard: Dashboard(base: base, current: latest.dashboard.current),
       ));
     } catch (error, stack) {
-      if (!_disposed && revision == _selectionRevision && !state.hasValue) {
+      if (!_disposed && generation == _generation && revision == _selectionRevision && !state.hasValue) {
         state = AsyncValue.error(error, stack);
       }
     } finally {
-      _refreshingBase = false;
+      if (generation == _generation) _refreshingBase = false;
     }
   }
 
@@ -108,11 +122,12 @@ class DashboardController extends _$DashboardController {
     if (_disposed || !state.hasValue) return;
     if (_refreshingCurrent) return;
     _refreshingCurrent = true;
+    final generation = _generation;
     try {
       do {
         _refreshPending = false;
         final previous = state.valueOrNull;
-        if (_disposed || previous == null) return;
+        if (_disposed || generation != _generation || previous == null) return;
         final revision = _selectionRevision;
         try {
           final repo = await ref.read(dashboardRepositoryProvider.future);
@@ -121,30 +136,32 @@ class DashboardController extends _$DashboardController {
             ioOption: previous.selectedIoOption,
             netOption: previous.selectedNetOption,
           );
-          if (_disposed) return;
+          if (_disposed || generation != _generation) return;
           if (revision != _selectionRevision) continue;
           final latest = state.valueOrNull;
           if (latest == null) return;
           final dashboard = Dashboard(base: latest.dashboard.base, current: current);
           state = AsyncValue.data(
-            _buildNextState(latest, dashboard).copyWith(lastFetchMs: watch.elapsedMilliseconds),
+            _buildNextState(latest, dashboard).copyWith(lastFetchMs: watch.elapsedMilliseconds, stale: false),
           );
         } catch (error, stack) {
           if (!_disposed && revision == _selectionRevision && !state.hasValue) {
             state = AsyncValue.error(error, stack);
           }
         }
-      } while (_refreshPending && !_disposed);
+      } while (_refreshPending && !_disposed && generation == _generation);
     } finally {
-      _refreshingCurrent = false;
+      if (generation == _generation) _refreshingCurrent = false;
     }
   }
 
   Future<void> selectIoOption(String option) async {
     final previous = state.valueOrNull;
-    if (previous == null || previous.selectedIoOption == option) return;
+    if (previous == null || previous.selectedIoOption == option || !previous.ioOptions.contains(option)) return;
 
     _selectionRevision++;
+    _rateBaseline = null;
+    _rateBaselineTime = null;
     _refreshPending = true;
     state = AsyncValue.data(
       previous.copyWith(
@@ -157,9 +174,11 @@ class DashboardController extends _$DashboardController {
 
   Future<void> selectNetOption(String option) async {
     final previous = state.valueOrNull;
-    if (previous == null || previous.selectedNetOption == option) return;
+    if (previous == null || previous.selectedNetOption == option || !previous.netOptions.contains(option)) return;
 
     _selectionRevision++;
+    _rateBaseline = null;
+    _rateBaselineTime = null;
     _refreshPending = true;
     final now = DateTime.now();
     _lastDataPointTime = now;
@@ -183,13 +202,16 @@ class DashboardController extends _$DashboardController {
     if (lastPointTime != null) {
       final elapsed = now.difference(lastPointTime);
       // 间隔过短（< 500ms）时只更新数据、不追加采样点，避免图表抖动。
-      if (elapsed < _minPointInterval) {
+      if (!elapsed.isNegative && elapsed < _minPointInterval) {
         return previous.copyWith(dashboard: dashboard, now: now);
       }
     }
 
-    final previousCurrent = previous.dashboard.current;
-    final seconds = now.difference(previous.now).inMilliseconds / 1000;
+    final previousCurrent = _rateBaseline ?? dashboard.current;
+    final baselineTime = _rateBaselineTime;
+    final seconds = baselineTime == null ? 0.0 : now.difference(baselineTime).inMicroseconds / 1000000;
+    _rateBaseline = dashboard.current;
+    _rateBaselineTime = now;
     final downloadSpeed = seconds <= 0
         ? 0.0
         : (dashboard.current.netBytesRecv - previousCurrent.netBytesRecv) /

@@ -111,6 +111,8 @@ class ServersNotifier extends _$ServersNotifier {
     state = await AsyncValue.guard(() async {
       final repo = ref.read(serverRepositoryProvider);
       await repo.remove(id);
+      ref.invalidate(dioClientProvider(id));
+      ref.invalidate(serverDashboardSnapshotProvider(id));
       final servers = await repo.list();
       unawaited(IosServerWidgetBridge.removeServer(id));
       unawaited(_syncServerWidgetData(repo, servers));

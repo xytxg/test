@@ -157,6 +157,7 @@ class _FileListItemState extends ConsumerState<FileListItem> {
 
     if (isEditing) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         if (!_focusNode.hasFocus) {
           _focusNode.requestFocus();
           final text = _controller.text;
