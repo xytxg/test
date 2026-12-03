@@ -1,61 +1,18 @@
-name: Mono Dash import and build
+name: Mono Dash build
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - '.github/workflows/mono-dash-build.yml'
       - 'Mono-Dash/**'
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: mono-dash-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
-  source:
-    runs-on: ubuntu-latest
-    outputs:
-      ref: ${{ steps.import.outputs.ref }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: import
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ ! -f Mono-Dash/pubspec.yaml ]; then
-            git clone --no-checkout https://github.com/nowubh/Mono-Dash.git "$RUNNER_TEMP/mono-upstream"
-            git -C "$RUNNER_TEMP/mono-upstream" archive 7ef33a1f92354a727880557aa2944a440b7e5224 | tar -x -C "$(mkdir -p Mono-Dash; realpath Mono-Dash)"
-            python3 - <<'PY'
-          from pathlib import Path
-          p=Path('Mono-Dash/lib/presentation/features/dashboard/providers/dashboard_provider.dart')
-          s=p.read_text()
-          def replace(a,b):
-              global s
-              assert s.count(a)==1, a
-              s=s.replace(a,b,1)
-          replace('    final ioOptions = await _loadOptions(repo.getMonitorIoOptions);\n    final netOptions = await _loadOptions(repo.getMonitorNetOptions);','    final options = await Future.wait([\n      _loadOptions(repo.getMonitorIoOptions),\n      _loadOptions(repo.getMonitorNetOptions),\n    ]);\n    final ioOptions = options[0];\n    final netOptions = options[1];')
-          replace('      return previous.copyWith(\n        dashboard: Dashboard(base: base, current: previous.dashboard.current),','      final latest = state.requireValue;\n      if (latest.selectedIoOption != previous.selectedIoOption ||\n          latest.selectedNetOption != previous.selectedNetOption) return latest;\n      return latest.copyWith(\n        dashboard: Dashboard(base: base, current: latest.dashboard.current),')
-          replace('      final elapsed = stopWatch.elapsedMilliseconds;\n      final dashboard = Dashboard(\n        base: previous.dashboard.base,','      final elapsed = stopWatch.elapsedMilliseconds;\n      final latest = state.requireValue;\n      if (latest.selectedIoOption != previous.selectedIoOption ||\n          latest.selectedNetOption != previous.selectedNetOption) return latest;\n      final dashboard = Dashboard(\n        base: latest.dashboard.base,')
-          replace('_buildNextState(previous, dashboard).copyWith(lastFetchMs: elapsed)','_buildNextState(latest, dashboard).copyWith(lastFetchMs: elapsed)')
-          p.write_text(s)
-          p=Path('Mono-Dash/lib/presentation/features/dashboard/screens/dashboard_page.dart')
-          s=p.read_text()
-          replace('with SingleTickerProviderStateMixin {','with SingleTickerProviderStateMixin, WidgetsBindingObserver {')
-          replace('  Timer? _pollTimer;','  Timer? _pollTimer;\n  bool _foreground = true;')
-          replace('    _ticker.start();\n    _pollTimer = Timer.periodic(\n      _pollInterval,\n      (_) => _refreshCurrentIfActive(),\n    );','    WidgetsBinding.instance.addObserver(this);\n    _foreground = WidgetsBinding.instance.lifecycleState == null ||\n        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;\n    _syncActivity();')
-          replace('    if (!oldWidget.isActive && widget.isActive) {\n      _refreshCurrentIfActive();\n    }','    if (oldWidget.isActive != widget.isActive) _syncActivity();\n  }\n\n  @override\n  void didChangeAppLifecycleState(AppLifecycleState state) {\n    _foreground = state == AppLifecycleState.resumed;\n    _syncActivity();\n  }\n\n  void _syncActivity() {\n    if (widget.isActive && _foreground) {\n      if (!_ticker.isActive) _ticker.start();\n      _pollTimer ??= Timer.periodic(_pollInterval, (_) => _refreshCurrentIfActive());\n    } else {\n      _ticker.stop();\n      _pollTimer?.cancel();\n      _pollTimer = null;\n    }')
-          replace('  void dispose() {\n    _pollTimer?.cancel();','  void dispose() {\n    WidgetsBinding.instance.removeObserver(this);\n    _pollTimer?.cancel();')
-          replace('if (!mounted || !widget.isActive) return;','if (!mounted || !widget.isActive || !_foreground) return;')
-          p.write_text(s)
-          PY
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add Mono-Dash
-            git commit -m "Import Mono Dash with dashboard performance improvements"
-            git push origin HEAD:main
-          fi
-          echo "ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   build:
-    needs: source
     permissions:
       contents: read
     strategy:
@@ -83,8 +40,6 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.source.outputs.ref }}
       - uses: actions/setup-java@v4
         if: matrix.platform == 'android'
         with:
@@ -93,10 +48,15 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.41.4'
           cache: true
       - if: matrix.platform == 'linux'
         run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev liblzma-dev
       - run: flutter pub get
+      - if: matrix.platform == 'android'
+        run: |
+          if [ ! -f android/gradlew ]; then flutter create --platforms=android --no-pub .; fi
+          chmod +x android/gradlew
       - if: matrix.platform == 'checks'
         run: |
           flutter analyze --no-fatal-infos --no-fatal-warnings
@@ -109,7 +69,7 @@ jobs:
           (cd dist && zip -qry Mono-Dash-Enhanced-unsigned.ipa Payload && rm -rf Payload)
       - if: matrix.platform == 'android'
         run: |
-          flutter build apk --release
+          flutter build apk --release --split-per-abi
           mkdir -p dist
           cp build/app/outputs/flutter-apk/*.apk dist/
       - if: matrix.platform == 'macos'
