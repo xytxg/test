@@ -32,12 +32,16 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
   late final Ticker _ticker;
   Timer? _pollTimer;
   bool _foreground = true;
+  Duration _lastFrame = Duration.zero;
 
   @override
   void initState() {
     super.initState();
-    _ticker = createTicker((_) {
-      _nowNotifier.value = DateTime.now();
+    _ticker = createTicker((elapsed) {
+      if (elapsed < _lastFrame || elapsed - _lastFrame >= const Duration(milliseconds: 33)) {
+        _lastFrame = elapsed;
+        _nowNotifier.value = DateTime.now();
+      }
     });
     WidgetsBinding.instance.addObserver(this);
     _foreground = WidgetsBinding.instance.lifecycleState == null ||
@@ -91,12 +95,15 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
     final base = asyncData.valueOrNull?.dashboard.base;
     final displayName = serversAsync.maybeWhen(
       data: (servers) {
-        final server = servers.firstWhere((s) => s.id == activeServerId);
-        return server.name?.isNotEmpty == true
-            ? server.name!
-            : (base?.hostname.isNotEmpty == true
-                  ? base!.hostname
-                  : server.displayName);
+        for (final server in servers) {
+          if (server.id != activeServerId) continue;
+          return server.name?.isNotEmpty == true
+              ? server.name!
+              : (base?.hostname.isNotEmpty == true
+                    ? base!.hostname
+                    : server.displayName);
+        }
+        return base?.hostname;
       },
       orElse: () => null,
     );
