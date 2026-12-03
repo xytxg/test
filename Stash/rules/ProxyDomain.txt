@@ -1,7 +1,7 @@
 # ProxyDomain.txt - Stash compatible rules
 # Extracted from original Proxy.list; domain/IP optimized; other rules preserved.
 # Upstream: https://github.com/Rabbit-Spec/Surge/tree/Master/Rules
-# Snapshot generated 2026-12-03; re-generate after upstream updates.
+# Snapshot generated 2026-12-04; re-generate after upstream updates.
 +.snbforums.com
 +.asuswrt-merlin.net
 +.caldigit.com
@@ -24457,6 +24457,7 @@ zftksc.launches.appsflyersdk.com
 +.viber.co
 +.viber.com
 +.viber.me
++.vibes.ai
 +.victimsofcommunism.org
 +.vid.me
 +.vidble.com
@@ -26700,6 +26701,7 @@ zftksc.launches.appsflyersdk.com
 +.yb-payment.ru
 +.yccdn.ru
 +.yclients.com
++.yclients.ru
 +.ycombinator.com
 +.ydb.tech
 +.ydn.com.tw

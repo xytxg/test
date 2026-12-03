@@ -1,7 +1,7 @@
 # ChinaDomain.txt - Stash compatible rules
 # Exact domains and suffixes retain upstream semantics. Other rules kept separately.
 # Upstream: https://github.com/Rabbit-Spec/Surge/tree/Master/Rules
-# Snapshot generated 2026-12-03; re-generate after upstream updates.
+# Snapshot generated 2026-12-04; re-generate after upstream updates.
 +.immersivetranslate.com
 +.petkit.com
 +.petkit.cn
@@ -36703,6 +36703,7 @@ xz.pphimalayanrt.com
 +.gdolai.com
 +.gdou.com
 +.gdpace.com
++.gdpass.com
 +.gdpcdz.com
 +.gdpdd.com
 +.gdpengquan.com
@@ -41696,6 +41697,7 @@ xz.pphimalayanrt.com
 +.gzmpc.com
 +.gzmri.com
 +.gzmstech.com
++.gzmtr.cc
 +.gzmtr.com
 +.gzmtrticket.com
 +.gzmylike.com
@@ -79910,6 +79912,7 @@ xz.pphimalayanrt.com
 +.shenzhenjgw.com
 +.shenzhenlianhua.com
 +.shenzhenmakerfaire.com
++.shenzhenmc.com
 +.shenzhenshouxin.com
 +.shenzhenshuixie.com
 +.shenzhentong.com
@@ -103776,6 +103779,7 @@ xz.pphimalayanrt.com
 +.yoyokko.com
 +.yoyoogo.com
 +.yoyosc.com
++.yoyoticket.com
 +.yoyotown.com
 +.yoyou.com
 +.yoytang.com
