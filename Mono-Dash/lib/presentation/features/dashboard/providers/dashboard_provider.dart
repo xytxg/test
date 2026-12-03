@@ -24,10 +24,15 @@ class DashboardController extends _$DashboardController {
 
   bool _refreshingCurrent = false;
   bool _refreshingBase = false;
+  bool _refreshPending = false;
+  bool _disposed = false;
+  int _selectionRevision = 0;
   DateTime? _lastDataPointTime;
 
   @override
   Future<DashboardViewState> build() async {
+    _disposed = false;
+    ref.onDispose(() => _disposed = true);
     final repo = await ref.watch(dashboardRepositoryProvider.future);
     final options = await Future.wait([
       _loadOptions(repo.getMonitorIoOptions),
@@ -76,52 +81,71 @@ class DashboardController extends _$DashboardController {
 
     _refreshingBase = true;
     final previous = state.requireValue;
-    state = await AsyncValue.guard(() async {
+    final revision = _selectionRevision;
+    try {
       final repo = await ref.read(dashboardRepositoryProvider.future);
       final base = await repo.getDashboardBase(
         ioOption: previous.selectedIoOption,
         netOption: previous.selectedNetOption,
       );
-      final latest = state.requireValue;
-      if (latest.selectedIoOption != previous.selectedIoOption ||
-          latest.selectedNetOption != previous.selectedNetOption) return latest;
-      return latest.copyWith(
+      if (_disposed || revision != _selectionRevision) return;
+      final latest = state.valueOrNull;
+      if (latest == null) return;
+      state = AsyncValue.data(latest.copyWith(
         dashboard: Dashboard(base: base, current: latest.dashboard.current),
-      );
-    });
-    _refreshingBase = false;
+      ));
+    } catch (error, stack) {
+      if (!_disposed && revision == _selectionRevision && !state.hasValue) {
+        state = AsyncValue.error(error, stack);
+      }
+    } finally {
+      _refreshingBase = false;
+    }
   }
 
-  /// 拉取一次 current，追加到历史序列。不会清空旧数据。
+  /// Keep the last successful sample during transient connection failures.
   Future<void> refreshCurrent() async {
-    if (_refreshingCurrent || !state.hasValue) return;
-
+    if (_disposed || !state.hasValue) return;
+    if (_refreshingCurrent) return;
     _refreshingCurrent = true;
-    final previous = state.requireValue;
-    state = await AsyncValue.guard(() async {
-      final repo = await ref.read(dashboardRepositoryProvider.future);
-      final stopWatch = Stopwatch()..start();
-      final current = await repo.getDashboardCurrent(
-        ioOption: previous.selectedIoOption,
-        netOption: previous.selectedNetOption,
-      );
-      final elapsed = stopWatch.elapsedMilliseconds;
-      final latest = state.requireValue;
-      if (latest.selectedIoOption != previous.selectedIoOption ||
-          latest.selectedNetOption != previous.selectedNetOption) return latest;
-      final dashboard = Dashboard(
-        base: latest.dashboard.base,
-        current: current,
-      );
-      return _buildNextState(latest, dashboard).copyWith(lastFetchMs: elapsed);
-    });
-    _refreshingCurrent = false;
+    try {
+      do {
+        _refreshPending = false;
+        final previous = state.valueOrNull;
+        if (_disposed || previous == null) return;
+        final revision = _selectionRevision;
+        try {
+          final repo = await ref.read(dashboardRepositoryProvider.future);
+          final watch = Stopwatch()..start();
+          final current = await repo.getDashboardCurrent(
+            ioOption: previous.selectedIoOption,
+            netOption: previous.selectedNetOption,
+          );
+          if (_disposed) return;
+          if (revision != _selectionRevision) continue;
+          final latest = state.valueOrNull;
+          if (latest == null) return;
+          final dashboard = Dashboard(base: latest.dashboard.base, current: current);
+          state = AsyncValue.data(
+            _buildNextState(latest, dashboard).copyWith(lastFetchMs: watch.elapsedMilliseconds),
+          );
+        } catch (error, stack) {
+          if (!_disposed && revision == _selectionRevision && !state.hasValue) {
+            state = AsyncValue.error(error, stack);
+          }
+        }
+      } while (_refreshPending && !_disposed);
+    } finally {
+      _refreshingCurrent = false;
+    }
   }
 
   Future<void> selectIoOption(String option) async {
     final previous = state.valueOrNull;
     if (previous == null || previous.selectedIoOption == option) return;
 
+    _selectionRevision++;
+    _refreshPending = true;
     state = AsyncValue.data(
       previous.copyWith(
         selectedIoOption: option,
@@ -135,6 +159,8 @@ class DashboardController extends _$DashboardController {
     final previous = state.valueOrNull;
     if (previous == null || previous.selectedNetOption == option) return;
 
+    _selectionRevision++;
+    _refreshPending = true;
     final now = DateTime.now();
     _lastDataPointTime = now;
     state = AsyncValue.data(
