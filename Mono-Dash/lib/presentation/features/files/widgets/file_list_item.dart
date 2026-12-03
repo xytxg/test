@@ -197,17 +197,13 @@ class _FileListItemState extends ConsumerState<FileListItem> {
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: isSelected
             ? CupertinoColors.activeBlue.withValues(alpha: isDark ? 0.15 : 0.08)
-            : null,
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.separator(context).withValues(alpha: 0.1),
-            width: 0.5,
-          ),
-        ),
+            : AppColors.secondaryBackground(context),
+        borderRadius: BorderRadius.circular(17),
       ),
       child: Row(
         children: [

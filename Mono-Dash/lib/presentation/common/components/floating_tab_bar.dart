@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -48,10 +47,10 @@ class FloatingTabBar extends StatelessWidget {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final isDark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     final glassSettings = LiquidGlassSettings.figma(
-      refraction: 42,
-      depth: 35,
-      dispersion: 5,
-      frost: 1,
+      refraction: 32,
+      depth: 24,
+      dispersion: 2,
+      frost: 2,
       glassColor: isDark
           ? const Color(0xFF2C2C2E).withValues(alpha: 0.42)
           : const Color(0xFFE5E5EA).withValues(alpha: 0.55),
@@ -70,7 +69,7 @@ class FloatingTabBar extends StatelessWidget {
         ),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(34),
             boxShadow: [
               BoxShadow(
                 color: isDark
@@ -92,23 +91,23 @@ class FloatingTabBar extends StatelessWidget {
             settings: glassSettings,
             child: AdaptiveGlass.grouped(
               quality: GlassQuality.premium,
-              shape: const LiquidRoundedRectangle(borderRadius: 28),
+              shape: const LiquidRoundedRectangle(borderRadius: 34),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(34),
                 child: Stack(
                   children: [
                     Positioned.fill(
                       child: IgnorePointer(
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(28),
+                            borderRadius: BorderRadius.circular(34),
                             color: isDark
                                 ? const Color(
                                     0xFF3A3A3C,
-                                  ).withValues(alpha: 0.78)
+                                  ).withValues(alpha: 0.50)
                                 : const Color(
                                     0xFFFFFFFF,
-                                  ).withValues(alpha: 0.65),
+                                  ).withValues(alpha: 0.48),
                             border: Border.all(
                               color: isDark
                                   ? CupertinoColors.white.withValues(
@@ -197,73 +196,32 @@ class _FloatingTabItem extends StatelessWidget {
         ? CupertinoColors.activeBlue.resolveFrom(context)
         : AppColors.secondaryLabel(context);
 
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap();
-      },
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 30,
-              height: 24,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Center(
-                    child:
-                        Icon(
-                              isSelected ? activeIcon : icon,
-                              color: color,
-                              size: 22,
-                            )
-                            .animate(target: isSelected ? 1 : 0)
-                            .scaleXY(
-                              begin: 1,
-                              end: 1.15,
-                              duration: 250.ms,
-                              curve: Curves.easeOutBack,
-                            ),
-                  ),
-                  if (showDot)
-                    Positioned(
-                      right: -2,
-                      top: -2,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: CupertinoColors.systemRed,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected
-                                ? CupertinoColors.activeBlue
-                                : CupertinoColors.white,
-                            width: 1,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : const Duration(milliseconds: 220);
+    return Semantics(
+      button: true, selected: isSelected, label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () { if (!isSelected) { HapticFeedback.selectionClick(); onTap(); } },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
+          child: AnimatedContainer(
+            duration: duration, curve: Curves.easeOutCubic,
+            constraints: const BoxConstraints(minHeight: 54, minWidth: 54),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(29),
+              color: isSelected ? color.withValues(alpha: .14) : const Color(0x00000000),
             ),
-            const SizedBox(height: 6),
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeInOut,
-              style: TextStyle(
-                fontSize: 12,
-                color: color,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-              ),
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
-          ],
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Stack(clipBehavior: Clip.none, children: [
+                Icon(isSelected ? activeIcon : icon, color: color, size: 23),
+                if (showDot) const Positioned(right: -3, top: -3, child: DecoratedBox(decoration: BoxDecoration(color: CupertinoColors.systemRed, shape: BoxShape.circle), child: SizedBox(width: 8, height: 8))),
+              ]),
+              const SizedBox(height: 3),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500, color: color)),
+            ]),
+          ),
         ),
       ),
     );

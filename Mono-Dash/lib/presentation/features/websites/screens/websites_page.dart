@@ -56,6 +56,7 @@ class _WebsitesPageState extends ConsumerState<WebsitesPage>
   }
 
   void _onScroll() {
+    if (!widget.isActive || !_scrollController.hasClients) return;
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
       ref.read(websitesControllerProvider.notifier).loadMore();
@@ -195,7 +196,11 @@ class _WebsitesPageState extends ConsumerState<WebsitesPage>
               );
             }
 
-            return SliverPadding(
+            final zh = Localizations.localeOf(context).languageCode == 'zh';
+            final running = state.websites.where((w) => w.status.toLowerCase() == 'running').length;
+            return SliverMainAxisGroup(slivers: [
+              SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 10), child: Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: AppColors.secondaryBackground(context), borderRadius: BorderRadius.circular(24)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(zh ? '站点管理' : 'Websites', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w700, color: AppColors.label(context))), const SizedBox(height: 12), Row(children: [Expanded(child: _WebsiteMetric(label: zh ? '已加载' : 'Loaded', value: state.websites.length, color: AppColors.label(context))), Expanded(child: _WebsiteMetric(label: zh ? '运行中' : 'Running', value: running, color: CupertinoColors.systemGreen.resolveFrom(context))), Expanded(child: _WebsiteMetric(label: zh ? '其他状态' : 'Other', value: state.websites.length - running, color: AppColors.secondaryLabel(context)))])])))),
+              SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 132),
               sliver: SliverList.builder(
                 itemCount: state.websites.length + (state.hasMore ? 1 : 0),
@@ -210,7 +215,7 @@ class _WebsitesPageState extends ConsumerState<WebsitesPage>
                   return WebsiteListItem(website: website);
                 },
               ),
-            );
+            ),]);
           },
           loading: () => SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 132),
@@ -254,4 +259,13 @@ class _WebsitesPageState extends ConsumerState<WebsitesPage>
       ],
     );
   }
+}
+
+class _WebsiteMetric extends StatelessWidget {
+  const _WebsiteMetric({required this.label,required this.value,required this.color});
+  final String label;
+  final int value;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start,children:[Text('$value',style: TextStyle(fontSize: 28,fontWeight: FontWeight.w700,color:color)),Text(label,style: TextStyle(fontSize:12,color:AppColors.secondaryLabel(context)))]);
 }

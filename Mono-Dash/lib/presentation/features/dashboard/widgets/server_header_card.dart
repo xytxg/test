@@ -33,8 +33,8 @@ class DashboardServerHeaderCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.secondaryBackground(context).withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.secondaryBackground(context).withValues(alpha: 0.96),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: AppColors.separator(context).withValues(alpha: 0.12),
           width: 0.5,
@@ -65,7 +65,7 @@ class DashboardServerHeaderCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: 22,
                           fontWeight: FontWeight.w700,
                           color: AppColors.label(context),
                           letterSpacing: -0.3,

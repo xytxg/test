@@ -3,7 +3,7 @@ import 'package:flutter/cupertino.dart';
 /// App color palette
 class AppColors {
   // Primary colors
-  static const Color primary = CupertinoColors.systemBlue;
+  static const Color primary = CupertinoDynamicColor.withBrightness(color: Color(0xFF1767C4), darkColor: Color(0xFF79B9FF));
   static const Color secondary = CupertinoColors.systemGrey;
 
   // Status colors
@@ -20,13 +20,13 @@ class AppColors {
 
   // Background colors
   static Color background(BuildContext context) =>
-      CupertinoColors.systemGroupedBackground.resolveFrom(context);
+      const CupertinoDynamicColor.withBrightness(color: Color(0xFFF1F4F8), darkColor: Color(0xFF10151D)).resolveFrom(context);
 
   static Color secondaryBackground(BuildContext context) =>
-      CupertinoColors.secondarySystemGroupedBackground.resolveFrom(context);
+      const CupertinoDynamicColor.withBrightness(color: Color(0xFFFFFFFF), darkColor: Color(0xFF1D2530)).resolveFrom(context);
 
   static Color tertiaryBackground(BuildContext context) =>
-      CupertinoColors.tertiarySystemGroupedBackground.resolveFrom(context);
+      const CupertinoDynamicColor.withBrightness(color: Color(0xFFE8EEF5), darkColor: Color(0xFF283442)).resolveFrom(context);
 
   // Text colors
   static Color label(BuildContext context) =>

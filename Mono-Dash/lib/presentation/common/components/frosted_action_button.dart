@@ -53,9 +53,9 @@ class FrostedActionButton extends StatelessWidget {
         ? CupertinoColors.white.withValues(alpha: 0.15)
         : CupertinoColors.white.withValues(alpha: 0.5);
     final glassSettings = LiquidGlassSettings.figma(
-      refraction: 42,
+      refraction: 32,
       depth: 26,
-      dispersion: 5,
+      dispersion: 2,
       frost: 1,
       glassColor: isDark
           ? const Color(0xFF2C2C2E).withValues(alpha: 0.42)
@@ -69,8 +69,8 @@ class FrostedActionButton extends StatelessWidget {
         icon: Icon(icon),
         iconColor: color,
         iconSize: 16,
-        width: 34,
-        height: 34,
+        width: 40,
+        height: 40,
         settings: glassSettings,
         quality: GlassQuality.premium,
         useOwnLayer: true,
@@ -94,14 +94,14 @@ class FrostedActionButton extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(22),
           boxShadow: glowShadows,
         ),
         child: LiquidGlassLayer(
           settings: glassSettings,
           child: AdaptiveGlass.grouped(
             quality: GlassQuality.premium,
-            shape: const LiquidRoundedRectangle(borderRadius: 18),
+            shape: const LiquidRoundedRectangle(borderRadius: 22),
             child: _buildBody(context, containerColor, color),
           ),
         ),
@@ -112,12 +112,12 @@ class FrostedActionButton extends StatelessWidget {
   Widget _buildBody(BuildContext context, Color containerColor, Color color) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      height: 34,
-      width: text.isEmpty ? 34 : null,
+      height: 40,
+      width: text.isEmpty ? 40 : null,
       padding: EdgeInsets.symmetric(horizontal: text.isEmpty ? 0 : 14),
       decoration: BoxDecoration(
         color: containerColor,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: isDark
               ? CupertinoColors.white.withValues(alpha: 0.08)

@@ -40,7 +40,7 @@ class FrostedHeader extends StatelessWidget {
     this.titleOpacity = 1,
   });
 
-  static const double headerHeight = 44.0;
+  static const double headerHeight = 48.0;
 
   @override
   Widget build(BuildContext context) {
@@ -60,29 +60,21 @@ class FrostedHeader extends StatelessWidget {
 
     // 根据重叠状态赋予样式
     final textColor = titleColor ?? AppColors.label(context);
-    final textShadows = isOverlapping
-        ? [
-            Shadow(
-              color: isDark
-                  ? CupertinoColors.white.withValues(alpha: 0.7)
-                  : CupertinoColors.black.withValues(alpha: 0.3),
-              blurRadius: 12.0,
-            ),
-          ]
-        : null;
 
     return SizedBox(
       height: totalHeight,
       child: Stack(
         children: [
           // 1. 与 Nezha-Dash 相同的 GPU 渐进背景模糊层。
-          if (showBlur)
+          if (showBlur && MediaQuery.highContrastOf(context))
+            Positioned.fill(child: IgnorePointer(child: ColoredBox(color: AppColors.background(context)))),
+          if (showBlur && !MediaQuery.highContrastOf(context))
             Positioned.fill(
               child: RepaintBoundary(
                 child: IgnorePointer(
                   child: InspireBackdropBlur(
                     config: InspireBlurConfig.topToBottom(
-                      sigma: 12,
+                      sigma: 18,
                       fadeCurve: Curves.easeInSine,
                       extent: 1,
                     ),
@@ -138,10 +130,9 @@ class FrostedHeader extends StatelessWidget {
                             duration: const Duration(milliseconds: 200),
                             style: TextStyle(
                               fontSize: 17,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                               color: textColor,
                               letterSpacing: -0.4,
-                              shadows: textShadows,
                             ),
                             child: Text(
                               displayTitle,
@@ -173,7 +164,7 @@ class FrostedHeader extends StatelessWidget {
           if (trailingBuilder != null)
             Positioned(
               right: 16,
-              top: statusBarHeight + (headerHeight - 34) / 2,
+              top: statusBarHeight + (headerHeight - 40) / 2,
               child: trailingBuilder!(isDark, isOverlapping),
             ),
         ],

@@ -21,6 +21,7 @@ import '../widgets/server_card.dart';
 import '../widgets/server_context_menu.dart';
 import '../widgets/server_memo_curl_card.dart';
 import 'servers_settings_tab.dart';
+import '../../operations/screens/operations_page.dart';
 
 class ServersPage extends ConsumerStatefulWidget {
   const ServersPage({super.key});
@@ -36,6 +37,12 @@ class _ServersPageState extends ConsumerState<ServersPage> with RouteAware, Widg
       activeIcon: CupertinoIcons.rectangle_stack_fill,
       label: context.l10n.nav_servers,
       nativeSymbol: 'rectangle.stack.fill',
+    ),
+    FloatingTabItemData(
+      icon: CupertinoIcons.waveform_path_ecg,
+      activeIcon: CupertinoIcons.waveform_path_ecg,
+      label: Localizations.localeOf(context).languageCode == 'zh' ? '运维' : 'Operations',
+      nativeSymbol: 'waveform.path.ecg',
     ),
     FloatingTabItemData(
       icon: CupertinoIcons.gear,
@@ -157,9 +164,11 @@ class _ServersPageState extends ConsumerState<ServersPage> with RouteAware, Widg
             index: _selectedIndex,
             children: [
               _ServerListTab(onAddServer: _handleAddServer),
+              const OperationsPage(),
               const ServersSettingsTab(),
             ],
           ),
+          if (MediaQuery.viewInsetsOf(context).bottom == 0)
           Positioned(
             left: 0,
             right: 0,
@@ -167,6 +176,9 @@ class _ServersPageState extends ConsumerState<ServersPage> with RouteAware, Widg
             child: FloatingTabBar(
               items: tabItems,
               selectedIndex: _selectedIndex,
+              expandItems: true,
+              horizontalMargin: 16,
+              contentHorizontalPadding: 8,
               onTabSelected: _selectTab,
             ),
           ),

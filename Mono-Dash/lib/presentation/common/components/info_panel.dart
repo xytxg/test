@@ -21,10 +21,10 @@ class InfoPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.secondaryBackground(context).withValues(alpha: 0.58),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.secondaryBackground(context).withValues(alpha: 0.96),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: AppColors.separator(context).withValues(alpha: 0.14),
           width: 0.5,
@@ -44,17 +44,17 @@ class InfoPanel extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                 ],
-                Text(
+                Expanded(child: Text(
                   title!,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.label(context),
                     letterSpacing: -0.2,
                   ),
-                ),
+                )),
                 if (trailing != null) ...[
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   trailing!,
                 ],
               ],
@@ -94,7 +94,7 @@ class InfoPanelHeader extends StatelessWidget {
           height: 42,
           decoration: BoxDecoration(
             color: iconColor.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(22),
           ),
           child: Icon(icon, color: iconColor, size: 22),
         ),

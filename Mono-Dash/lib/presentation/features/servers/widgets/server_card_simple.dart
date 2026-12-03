@@ -53,7 +53,7 @@ class SimpleServerCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: _SimpleCardColors.background(context),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: isSelected
               ? _SimpleCardColors.selectedBorder(context)
@@ -63,17 +63,17 @@ class SimpleServerCard extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: _SimpleCardColors.shadow(context),
-            blurRadius: _SimpleCardColors.isDark(context) ? 8 : 14,
+            blurRadius: _SimpleCardColors.isDark(context) ? 4 : 7,
             offset: Offset(0, _SimpleCardColors.isDark(context) ? 2 : 5),
           ),
         ],
       ),
       child: CupertinoButton(
         padding: EdgeInsets.zero,
-        borderRadius: BorderRadius.circular(14),
-        onPressed: loading ? null : onTap,
+        borderRadius: BorderRadius.circular(24),
+        onPressed: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -162,8 +162,8 @@ class _SimpleHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
                     color: _SimpleCardColors.title(context),
                     height: 1.14,
                   ),

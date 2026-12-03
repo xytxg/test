@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../server_detail/providers/active_server_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/l10n_x.dart';
@@ -240,6 +243,8 @@ class _FilesPageState extends ConsumerState<FilesPage> {
                     height: topPadding + 58, // 导航栏 + 路径栏高度
                   ),
                 ),
+                if (asyncState.valueOrNull != null)
+                  SliverToBoxAdapter(child: _FileShortcuts(path: asyncState.valueOrNull!.currentPath)),
                 asyncState.when(
                   data: (state) {
                     if (state.isLoading) {
@@ -316,7 +321,7 @@ class _FilesPageState extends ConsumerState<FilesPage> {
               curve: Curves.fastOutSlowIn,
               left: 0,
               right: 0,
-              bottom: widget.tabBarVisible ? 104 : 32,
+              bottom: widget.tabBarVisible ? 120 : 32,
               child: const FileMultiSelectBar(),
             ),
           ],
@@ -443,5 +448,52 @@ class _FilesPageState extends ConsumerState<FilesPage> {
         ],
       ),
     );
+  }
+}
+
+class _FileShortcuts extends ConsumerWidget {
+  const _FileShortcuts({required this.path});
+  final String path;
+  String _key(WidgetRef ref) => 'xy.file.bookmarks.v1.${ref.read(activeServerIdProvider)}';
+  Future<void> _showBookmarks(BuildContext context, WidgetRef ref) async {
+    final key = _key(ref);
+    final prefs = await SharedPreferences.getInstance();
+    if (!context.mounted) return;
+    final saved = prefs.getStringList(key) ?? <String>[];
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final selected = await showCupertinoModalPopup<String>(context: context, builder: (ctx) => CupertinoActionSheet(
+      title: Text(zh ? '目录收藏' : 'Directory bookmarks'),
+      actions: [
+        for (final dir in saved) CupertinoActionSheetAction(onPressed: () => Navigator.pop(ctx, dir), child: Text(dir)),
+        if (saved.isNotEmpty) CupertinoActionSheetAction(isDestructiveAction: true, onPressed: () => Navigator.pop(ctx, ''), child: Text(zh ? '清空收藏' : 'Clear bookmarks')),
+      ],
+      message: saved.isEmpty ? Text(zh ? '暂无收藏，请先添加当前目录。' : 'No bookmarks yet. Save the current directory first.') : null,
+      cancelButton: CupertinoActionSheetAction(onPressed: () => Navigator.pop(ctx), child: Text(zh ? '取消' : 'Cancel')),
+    ));
+    if (!context.mounted || selected == null) return;
+    if (selected.isEmpty) { await prefs.remove(key); return; }
+    ref.read(filesControllerProvider.notifier).navigateTo(selected);
+  }
+  Future<void> _save(BuildContext context, WidgetRef ref) async {
+    final key = _key(ref);
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList(key) ?? <String>[];
+    if (!saved.contains(path)) {
+      saved.insert(0,path);
+      if (saved.length > 30) saved.removeLast();
+      if (!await prefs.setStringList(key,saved)) return;
+    }
+    if (!context.mounted) return;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    await showCupertinoDialog<void>(context:context,builder:(ctx)=>CupertinoAlertDialog(title:Text(zh?'已收藏':'Bookmarked'),content:Text(path),actions:[CupertinoDialogAction(onPressed:()=>Navigator.pop(ctx),child:const Text('OK'))]));
+  }
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    return Padding(padding:const EdgeInsets.fromLTRB(16,4,16,10),child:Container(decoration:BoxDecoration(color:AppColors.secondaryBackground(context),borderRadius:BorderRadius.circular(20)),child:Row(children:[
+      Expanded(child:CupertinoButton(padding:const EdgeInsets.symmetric(vertical:12),onPressed:()=>_showBookmarks(context,ref),child:Text(zh?'收藏目录':'Bookmarks',style:const TextStyle(fontSize:13)))),
+      CupertinoButton(padding:const EdgeInsets.all(12),onPressed:path.isEmpty?null:()=>_save(context,ref),child:const Icon(CupertinoIcons.bookmark,size:20)),
+      CupertinoButton(padding:const EdgeInsets.all(12),onPressed:path.isEmpty?null:()async {await Clipboard.setData(ClipboardData(text:path));},child:const Icon(CupertinoIcons.doc_on_doc,size:20)),
+    ])));
   }
 }

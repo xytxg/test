@@ -44,7 +44,7 @@ class SubMenuPage extends StatelessWidget {
                             iconColor: item.iconColor ?? CupertinoColors.activeBlue,
                             title: item.title,
                             subtitle: item.subtitle ?? '',
-                            onTap: item.onTap ?? () {},
+                            onTap: item.onTap,
                           );
                         }).toList(),
                       ),
@@ -103,7 +103,7 @@ class SubMenuCard extends StatelessWidget {
             child: Text(
               title,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: AppColors.secondaryLabel(context),
               ),
@@ -113,8 +113,8 @@ class SubMenuCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.secondaryBackground(
               context,
-            ).withValues(alpha: 0.68),
-            borderRadius: BorderRadius.circular(18),
+            ).withValues(alpha: 0.96),
+            borderRadius: BorderRadius.circular(23),
             border: Border.all(
               color: AppColors.separator(context).withValues(alpha: 0.16),
               width: 0.5,
@@ -162,7 +162,7 @@ class SubMenuRow extends StatelessWidget {
   final Color iconColor;
   final String title;
   final String subtitle;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +171,7 @@ class SubMenuRow extends StatelessWidget {
       padding: EdgeInsets.zero,
       onPressed: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
         child: Row(
           children: [
             Container(

@@ -107,8 +107,8 @@ class ActionSheetScaffold extends StatelessWidget {
           isFloating ? 20 : bottomPadding + 20,
         );
     final borderRadius = isFloating
-        ? BorderRadius.circular(24)
-        : const BorderRadius.vertical(top: Radius.circular(24));
+        ? BorderRadius.circular(32)
+        : const BorderRadius.vertical(top: Radius.circular(32));
 
     return SafeArea(
       top: false,
@@ -130,7 +130,7 @@ class ActionSheetScaffold extends StatelessWidget {
               if (topArea != null) ...[topArea, const SizedBox(height: 10)],
               Flexible(
                 child: ActionSheetPanel(
-                  enableBlur: enableBlur,
+                  enableBlur: enableBlur && !MediaQuery.highContrastOf(context),
                   backgroundAlpha: backgroundAlpha,
                   backgroundColor: backgroundColor,
                   borderRadius: borderRadius,

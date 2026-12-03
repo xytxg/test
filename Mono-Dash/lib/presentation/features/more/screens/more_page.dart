@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import '../../../../core/localization/l10n_x.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../common/components/frosted_scaffold.dart';
 import '../../../common/components/sub_menu_page.dart';
 import '../../../common/components/terminal/app_terminal.dart';
@@ -19,13 +20,22 @@ import '../../process/screens/process_page.dart';
 import '../../ssh/screens/ssh_page.dart';
 import '../../supervisor/screens/supervisor_page.dart';
 
-class MorePage extends ConsumerWidget {
+class MorePage extends ConsumerStatefulWidget {
   const MorePage({super.key, required this.onOpenFilesPath});
 
   final ValueChanged<String> onOpenFilesPath;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MorePage> createState() => _MorePageState();
+}
+
+class _MorePageState extends ConsumerState<MorePage> {
+  String _query = '';
+  final _search = TextEditingController();
+  @override
+  void dispose() { _search.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final serverId = ref.watch(activeServerIdProvider);
     return CustomScrollView(
@@ -42,7 +52,13 @@ class MorePage extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 132),
           sliver: SliverList.list(
             children: [
-              SubMenuCard(
+              Text(Localizations.localeOf(context).languageCode == 'zh' ? '管理中心' : 'Management center', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: AppColors.label(context))),
+              const SizedBox(height: 6),
+              Text(Localizations.localeOf(context).languageCode == 'zh' ? '应用、服务、安全与系统工具' : 'Apps, services, security and system tools', style: TextStyle(fontSize: 13, color: AppColors.secondaryLabel(context))),
+              const SizedBox(height: 16),
+              CupertinoSearchTextField(controller: _search, placeholder: Localizations.localeOf(context).languageCode == 'zh' ? '搜索管理工具' : 'Find a tool', onChanged: (value) => setState(() => _query = value.trim().toLowerCase()), onSuffixTap: () { _search.clear(); setState(() => _query = ''); }),
+              const SizedBox(height: 18),
+              _ToolGroup(query: _query,
                 title: l10n.more_appsServices,
                 children: [
                   SubMenuRow(
@@ -88,7 +104,7 @@ class MorePage extends ConsumerWidget {
                       CupertinoPageRoute<void>(
                         builder: (_) => SupervisorPage(
                           serverId: serverId,
-                          onOpenFilesPath: onOpenFilesPath,
+                          onOpenFilesPath: widget.onOpenFilesPath,
                         ),
                       ),
                     ),
@@ -96,7 +112,7 @@ class MorePage extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              SubMenuCard(
+              _ToolGroup(query: _query,
                 title: l10n.more_webServices,
                 children: [
                   SubMenuRow(
@@ -119,7 +135,7 @@ class MorePage extends ConsumerWidget {
                       CupertinoPageRoute<void>(
                         builder: (_) => RuntimePage(
                           serverId: serverId,
-                          onOpenFilesPath: onOpenFilesPath,
+                          onOpenFilesPath: widget.onOpenFilesPath,
                         ),
                       ),
                     ),
@@ -134,7 +150,7 @@ class MorePage extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              SubMenuCard(
+              _ToolGroup(query: _query,
                 title: l10n.more_operations,
                 children: [
                   SubMenuRow(
@@ -165,7 +181,7 @@ class MorePage extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              SubMenuCard(
+              _ToolGroup(query: _query,
                 title: l10n.more_system,
                 children: [
                   // SubMenuRow(
@@ -226,5 +242,39 @@ class MorePage extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+class _ToolGroup extends StatelessWidget {
+  const _ToolGroup({required this.query, required this.title, required this.children});
+  final String query;
+  final String title;
+  final List<SubMenuRow> children;
+  @override
+  Widget build(BuildContext context) {
+    final items = children.where((item) => '${item.title} ${item.subtitle}'.toLowerCase().contains(query)).toList();
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(padding: const EdgeInsets.fromLTRB(4, 2, 4, 10), child: Text(title, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.label(context)))),
+      LayoutBuilder(builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 680 ? 4 : (constraints.maxWidth >= 300 ? 2 : 1);
+        final width = (constraints.maxWidth - (columns - 1) * 10) / columns;
+        return Wrap(spacing: 10, runSpacing: 10, children: [
+          for (final item in items) SizedBox(width: width, child: CupertinoButton(
+            padding: const EdgeInsets.all(14),
+            borderRadius: BorderRadius.circular(22),
+            color: AppColors.secondaryBackground(context),
+            onPressed: item.onTap,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: CupertinoDynamicColor.resolve(item.iconColor, context).withValues(alpha: .13), borderRadius: BorderRadius.circular(14)), child: Icon(item.icon, size: 24, color: CupertinoDynamicColor.resolve(item.iconColor, context))),
+              const SizedBox(height: 12),
+              Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.label(context))),
+              const SizedBox(height: 5),
+              Text(item.subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: AppColors.secondaryLabel(context))),
+            ]),
+          )),
+        ]);
+      }),
+    ]);
   }
 }
