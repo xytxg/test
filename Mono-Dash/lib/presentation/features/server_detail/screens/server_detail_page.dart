@@ -197,7 +197,7 @@ class _ServerDetailPageState extends ConsumerState<ServerDetailPage> {
             child: IndexedStack(
               index: _selectedIndex,
               children: [
-                _lazyTab(0, () => DashboardPage(isActive: _selectedIndex == 0)),
+                _lazyTab(0, () => DashboardPage(isActive: _selectedIndex == 0, onOpenTab: _openDashboardTab)),
                 _lazyTab(1, () => WebsitesPage(isActive: _selectedIndex == 1)),
                 _lazyTab(2, () => FilesPage(tabBarVisible: showTabBar)),
                 _lazyTab(3, () => ContainersPage(isActive: _selectedIndex == 3)),
@@ -258,6 +258,18 @@ class _ServerDetailPageState extends ConsumerState<ServerDetailPage> {
         ],
       ),
     );
+  }
+
+  void _openDashboardTab(int index) {
+    if (index < 1 || index > 4 || index == _selectedIndex) return;
+    final visited = _visitedTabs.contains(index);
+    setState(() {
+      _visitedTabs.add(index);
+      _selectedIndex = index;
+      _isSearchMode = false;
+      _isTabBarVisible = true;
+    });
+    if (visited) _refreshTab(index);
   }
 
   Widget _lazyTab(int index, Widget Function() builder) {
