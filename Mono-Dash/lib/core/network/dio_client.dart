@@ -35,8 +35,13 @@ class DioClient {
        _auth = AuthInterceptor(apiKey) {
     _dio.httpClientAdapter = IOHttpClientAdapter(
       createHttpClient: () {
-        final client = HttpClient();
-        client.badCertificateCallback = (_, _, _) => allowInsecureConnections;
+        final client = HttpClient()
+          ..idleTimeout = const Duration(seconds: 30)
+          ..maxConnectionsPerHost = 8;
+        final expectedHost = Uri.parse(baseUrl).host.toLowerCase();
+        client.badCertificateCallback = (_, host, _) =>
+            allowInsecureConnections &&
+            host.toLowerCase() == expectedHost;
         return client;
       },
     );
@@ -223,7 +228,7 @@ class DioClient {
     final status = e.response?.statusCode;
     final msg = e.message ?? e.toString();
 
-    AppLogger.w(_tag, 'Dio 错误 type=${e.type} status=$status msg=$msg');
+    AppLogger.w(_tag, 'Dio 错误 type=${e.type} status=$status');
 
     switch (e.type) {
       case DioExceptionType.connectionError:
