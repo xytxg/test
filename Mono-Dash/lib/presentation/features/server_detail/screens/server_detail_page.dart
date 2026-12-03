@@ -72,6 +72,7 @@ class _ServerDetailPageState extends ConsumerState<ServerDetailPage> {
   ];
 
   late int _selectedIndex;
+  final Set<int> _visitedTabs = <int>{};
   final Map<int, double> _scrollOffsets = {};
   bool _isTabBarVisible = true;
   bool _scrollStateUpdateScheduled = false;
@@ -86,6 +87,7 @@ class _ServerDetailPageState extends ConsumerState<ServerDetailPage> {
   void initState() {
     super.initState();
     _selectedIndex = widget.initialIndex.clamp(0, 4).toInt();
+    _visitedTabs.add(_selectedIndex);
   }
 
   @override
@@ -128,6 +130,7 @@ class _ServerDetailPageState extends ConsumerState<ServerDetailPage> {
     if (notification.depth != 0) return false;
     if (notification.metrics.axis != Axis.vertical) return false;
 
+    final scrollTab = _selectedIndex;
     final currentPixels = notification.metrics.pixels;
     final hasKnownOffset = _scrollOffsets.containsKey(_selectedIndex);
     final oldPixels = _scrollOffsets[_selectedIndex] ?? 0;
@@ -156,9 +159,8 @@ class _ServerDetailPageState extends ConsumerState<ServerDetailPage> {
       _scrollStateUpdateScheduled = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _scrollStateUpdateScheduled = false;
-        if (!mounted) return;
+        if (!mounted || _selectedIndex != scrollTab) return;
         setState(() {
-          _scrollOffsets[_selectedIndex] = currentPixels;
           _isTabBarVisible = shouldShowTabBar;
         });
       });
@@ -195,11 +197,11 @@ class _ServerDetailPageState extends ConsumerState<ServerDetailPage> {
             child: IndexedStack(
               index: _selectedIndex,
               children: [
-                DashboardPage(isActive: _selectedIndex == 0),
-                WebsitesPage(isActive: _selectedIndex == 1),
-                FilesPage(tabBarVisible: showTabBar),
-                ContainersPage(isActive: _selectedIndex == 3),
-                MorePage(onOpenFilesPath: _openFilesPath),
+                _lazyTab(0, () => DashboardPage(isActive: _selectedIndex == 0)),
+                _lazyTab(1, () => WebsitesPage(isActive: _selectedIndex == 1)),
+                _lazyTab(2, () => FilesPage(tabBarVisible: showTabBar)),
+                _lazyTab(3, () => ContainersPage(isActive: _selectedIndex == 3)),
+                _lazyTab(4, () => MorePage(onOpenFilesPath: _openFilesPath)),
               ],
             ),
           ),
@@ -240,19 +242,28 @@ class _ServerDetailPageState extends ConsumerState<ServerDetailPage> {
                       _selectedIndex == 1 &&
                       index != 1 &&
                       (_isSearchMode || _searchController.text.isNotEmpty);
+                  final previouslyVisited = _visitedTabs.contains(index);
                   setState(() {
+                    _visitedTabs.add(index);
                     _selectedIndex = index;
                     _isSearchMode = false;
                   });
                   if (shouldClearFileSearch) _clearFileSearch();
                   if (shouldClearWebsiteSearch) _clearWebsiteSearch();
-                  _refreshTab(index);
+                  if (previouslyVisited) _refreshTab(index);
                 },
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _lazyTab(int index, Widget Function() builder) {
+    return TickerMode(
+      enabled: _selectedIndex == index,
+      child: _visitedTabs.contains(index) ? builder() : const SizedBox.shrink(),
     );
   }
 
@@ -359,6 +370,7 @@ class _ServerDetailPageState extends ConsumerState<ServerDetailPage> {
     }
 
     setState(() {
+      _visitedTabs.add(2);
       _selectedIndex = 2;
       _isSearchMode = false;
       _isTabBarVisible = true;
