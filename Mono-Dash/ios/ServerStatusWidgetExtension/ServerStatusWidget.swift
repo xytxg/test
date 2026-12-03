@@ -2318,17 +2318,10 @@ struct LegacyServerOverviewWidget: Widget {
 @main
 struct ServerStatusWidgetBundle: WidgetBundle {
   var body: some Widget {
-    if #available(iOSApplicationExtension 17.0, *) {
-      ServerStatusWidget()
-      ServerStatusHorizontalMetricsWidget()
-      ServerOverviewWidget()
-    }
-    LegacyServerStatusWidget()
-    LegacyServerStatusHorizontalMetricsWidget()
-    LegacyServerOverviewWidget()
-    if #available(iOSApplicationExtension 16.1, *) {
-      FileTransferActivityWidget()
-      TerminalActivityWidget()
-    }
+    ServerStatusWidget()
+    ServerStatusHorizontalMetricsWidget()
+    ServerOverviewWidget()
+    FileTransferActivityWidget()
+    TerminalActivityWidget()
   }
 }
