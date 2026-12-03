@@ -5,8 +5,8 @@ import Security
 import SwiftUI
 import WidgetKit
 
-private let appGroupId = "group.cc.boring-lab.monodash"
-private let keychainAccessGroup = "53R8Z6YBWK.cc.boring-lab.monodash.widget"
+private let appGroupId = "group.com.xytxg.monodash"
+private let keychainAccessGroup = "group.com.xytxg.monodash"
 private let keychainService = "MonoDashServerWidget"
 private let serversKey = "server_widget_servers"
 private let snapshotsKey = "server_widget_snapshots"
@@ -806,8 +806,8 @@ private func placeholderServerEntry(cardStyle: ServerWidgetCardStyle) -> ServerE
     date: Date(),
     server: WidgetServer(
       id: 1,
-      name: "Mono Dash",
-      displayName: "Mono Dash",
+      name: "Mono Dash XY",
+      displayName: "Mono Dash XY",
       host: "127.0.0.1",
       port: 10086,
       isHttps: true,
@@ -816,14 +816,14 @@ private func placeholderServerEntry(cardStyle: ServerWidgetCardStyle) -> ServerE
     ),
     snapshot: ServerSnapshot(
       id: 1,
-      name: "Mono Dash",
-      displayName: "Mono Dash",
+      name: "Mono Dash XY",
+      displayName: "Mono Dash XY",
       host: "127.0.0.1",
       port: 10086,
       isHttps: true,
       allowInsecureConnections: false,
       sortIndex: 0,
-      title: "Mono Dash",
+      title: "Mono Dash XY",
       subtitle: "Ubuntu  |  10.0.0.2",
       ipAddress: "10.0.0.2",
       osName: "Ubuntu",

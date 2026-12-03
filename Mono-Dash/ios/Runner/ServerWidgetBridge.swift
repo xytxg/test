@@ -4,8 +4,8 @@ import Security
 import WidgetKit
 
 final class ServerWidgetBridge {
-  private static let appGroupId = "group.cc.boring-lab.monodash"
-  private static let keychainAccessGroup = "53R8Z6YBWK.cc.boring-lab.monodash.widget"
+  private static let appGroupId = "group.com.xytxg.monodash"
+  private static let keychainAccessGroup = "group.com.xytxg.monodash"
   private static let keychainService = "MonoDashServerWidget"
   private static let channelName = "mono_dash/server_widget"
   private static let serversKey = "server_widget_servers"
@@ -205,7 +205,7 @@ final class ServerWidgetBridge {
     var query = keychainQuery(serverId: serverId)
     SecItemDelete(query as CFDictionary)
     query[kSecValueData as String] = data
-    query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+    query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
     SecItemAdd(query as CFDictionary, nil)
   }
 

@@ -21,13 +21,14 @@ class ContainerMonitorState {
     bool? isLoading,
     int? totalPointsCount,
     String? error,
+    bool clearError = false,
   }) {
     return ContainerMonitorState(
       history: history ?? this.history,
       intervalSeconds: intervalSeconds ?? this.intervalSeconds,
       isLoading: isLoading ?? this.isLoading,
       totalPointsCount: totalPointsCount ?? this.totalPointsCount,
-      error: error ?? this.error,
+      error: clearError ? null : (error ?? this.error),
     );
   }
 }

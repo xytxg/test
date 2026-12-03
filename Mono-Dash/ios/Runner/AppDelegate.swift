@@ -4,9 +4,9 @@ import UIKit
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private enum LaunchFlags {
-    static let hasCompletedInitialRun = "cc.boring-lab.monodash.hasCompletedInitialRun"
+    static let hasCompletedInitialRun = "com.xytxg.monodash.hasCompletedInitialRun"
     static let localNetworkAuthorizationRequested =
-      "cc.boring-lab.monodash.localNetworkAuthorizationRequested"
+      "com.xytxg.monodash.localNetworkAuthorizationRequested"
   }
 
   private var localNetworkAuthorization: LocalNetworkAuthorization?

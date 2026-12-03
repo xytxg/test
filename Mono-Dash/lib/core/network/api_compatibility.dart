@@ -17,6 +17,9 @@ class ApiCompatibility {
   static final Map<Object, Map<String, String>> _variantCache =
       HashMap<Object, Map<String, String>>();
 
+  /// Release endpoint choices when the owning network client is closed.
+  static void clearScope(Object scope) => _variantCache.remove(scope);
+
   static Future<T> tryVariants<T>(
     List<ApiEndpointVariant<T>> variants, {
     bool Function(Object error) shouldTryNext = isMissingEndpoint,

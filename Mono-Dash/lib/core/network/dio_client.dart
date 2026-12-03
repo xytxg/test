@@ -5,6 +5,7 @@ import 'package:dio/io.dart';
 
 import '../utils/app_logger.dart';
 import 'app_user_agent.dart';
+import 'api_compatibility.dart';
 import 'interceptors/api_envelope_interceptor.dart';
 import 'interceptors/auth_interceptor.dart';
 import 'interceptors/logging_interceptor.dart';
@@ -65,7 +66,10 @@ class DioClient {
   void updateApiKey(String apiKey) => _auth.updateApiKey(apiKey);
 
   /// 关闭底层连接池。
-  void dispose() => _dio.close(force: true);
+  void dispose() {
+    ApiCompatibility.clearScope(this);
+    _dio.close(force: true);
+  }
 
   Future<Response<T>> get<T>(
     String path, {

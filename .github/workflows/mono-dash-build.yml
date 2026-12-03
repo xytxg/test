@@ -51,14 +51,29 @@ jobs:
           app="dist/Payload/$(basename "${apps[0]}")"
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
           test -f "$app/$executable"
+          python3 - "$app" <<'PY'
+          import pathlib, plistlib, sys
+          app = pathlib.Path(sys.argv[1])
+          bundle = "com.xytxg.monodash"
+          with (app / "Info.plist").open("rb") as f:
+              info = plistlib.load(f)
+          assert info["CFBundleIdentifier"] == bundle, info["CFBundleIdentifier"]
+          assert info["CFBundleDisplayName"] == "Mono Dash XY", info["CFBundleDisplayName"]
+          assert tuple(map(int, info["MinimumOSVersion"].split("."))) >= (27, 0)
+          for extension in (app / "PlugIns").glob("*.appex"):
+              with (extension / "Info.plist").open("rb") as f:
+                  ext = plistlib.load(f)
+              assert ext["CFBundleIdentifier"].startswith(bundle + "."), ext["CFBundleIdentifier"]
+          print("Verified independent iOS app identity and extension bundle IDs")
+          PY
           file "$app/$executable"
-          (cd dist && zip -qry Mono-Dash-Enhanced-unsigned.ipa Payload)
-          unzip -tq dist/Mono-Dash-Enhanced-unsigned.ipa
-          (cd dist && shasum -a 256 Mono-Dash-Enhanced-unsigned.ipa > SHA256SUMS.txt)
+          (cd dist && zip -qry Mono-Dash-XY-unsigned.ipa Payload)
+          unzip -tq dist/Mono-Dash-XY-unsigned.ipa
+          (cd dist && shasum -a 256 Mono-Dash-XY-unsigned.ipa > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: Mono-Dash-iOS-unsigned
+          name: Mono-Dash-XY-iOS-unsigned
           path: |
-            Mono-Dash/dist/Mono-Dash-Enhanced-unsigned.ipa
+            Mono-Dash/dist/Mono-Dash-XY-unsigned.ipa
             Mono-Dash/dist/SHA256SUMS.txt
           if-no-files-found: error

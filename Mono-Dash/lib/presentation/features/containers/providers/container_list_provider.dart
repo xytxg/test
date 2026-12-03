@@ -34,6 +34,7 @@ class ContainerListController
   Timer? _statsTimer;
   final _searchDebounce = Debouncer();
   bool _statsPollingEnabled = true;
+  bool _statsRequestInFlight = false;
 
   Future<void> _init() async {
     final nextState = await AsyncValue.guard(() async {
@@ -84,9 +85,12 @@ class ContainerListController
         timer.cancel();
         return;
       }
-      if (sheetRouteTracker.hasActiveSheet) {
+      if (sheetRouteTracker.hasActiveSheet || _statsRequestInFlight) {
         return;
       }
+      final lifecycle = WidgetsBinding.instance.lifecycleState;
+      if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
+      _statsRequestInFlight = true;
       try {
         final current = state.valueOrNull;
         if (current == null) return;
@@ -111,7 +115,7 @@ class ContainerListController
         final stats = results[2] as List<ContainerResourceStatsDto>;
         final statsMap = {for (var s in stats) s.containerID: s};
 
-        if (!mounted) return;
+        if (!mounted || !_statsPollingEnabled) return;
         final latest = state.valueOrNull;
         if (latest == null) return;
         // 请求期间用户若改了筛选/关键字/翻页，丢弃本轮结果避免错写
@@ -133,6 +137,8 @@ class ContainerListController
         );
       } catch (_) {
         // 轮询中忽略列表 / 统计接口错误，避免打断用户浏览
+      } finally {
+        _statsRequestInFlight = false;
       }
     });
   }
