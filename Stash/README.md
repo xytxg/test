@@ -34,7 +34,7 @@ Stash 支持在覆写文件中合并 `proxy-providers` 字典，地区测速组�
 
 ## 注意事项
 
-本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-05。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
+本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-06。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
 
 原作者：Rabbit-Spec；本转换版本仅作兼容性适配，规则来源与版权归原作者所有。
 
@@ -227,3 +227,12 @@ China 已由 DOMAIN-SET 改为 RULE-SET：110262 条中 110261 条精确域名/�
 China 新增 11、移除 106 条后缀，域名快照共 110176 条；1 条 `DOMAIN-KEYWORD,sleep.pokemon` 不变，全部 110177 条源规则按原顺序覆盖。ChinaCIDR 从 9759 条调整为 5426 条（4157 条 IPv4、1269 条 IPv6），新增 3135、移除 7468 条文本网段；实际 IP 覆盖范围也发生变化，并非仅网段合并。已完整提取同一提交的网段，不恢复上游删除内容，也不擅自扩大或缩小新源语义。
 
 仅更新上述三个快照；AIGC、TikTok 及其他服务规则仅更新时间戳，主配置和其他快照不重写。已逐条核对同一提交的 18 个完整规则源（含 LAN）、8 个兼容快照的语义覆盖及域名/IP/classical 语法，通过 YAML 重复键与结构、21 个策略组引用及循环、20 个 provider、31 条规则的引用与优先级及唯一 MATCH 兜底静态检查；21 个公开资源 URL 已检查可访问且与固定提交内容一致，新文件另在切换 main 前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入链接和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)、[规则类型](https://stash.wiki/rules/rule-types)。
+
+
+### 2026-12-06 规则同步
+
+跟进上游 `ae767c3fbf1fd38c547b28225b55fa2afe79e338`（09:18）：AIGC 新增两条精确域名 o207216.ingest.sentry.io、o207216.ingest.us.sentry.io，以及 openaimerge.com、searchgpt.com 两条后缀，共 427 条，已更新 classical/text 快照。保留精确域名与后缀的原始匹配含义，维持 AIGC 在 Proxy 之前的分流优先级。
+
+Proxy 新增 bybit.eu、bybit.kz、bybit.org、ffbbbdc6d3c353211fe2ba39c9f744cd.com、ffe390afd658c19dcbf707e0597b846d.de、wsot2022.com 六条后缀，按 `+.` 形式更新 domain/text 快照，共 27309 条域名；14 条 IP 和 1 条关键词不变，全部 27324 条 Proxy 源规则完整覆盖。其余规则仅更新时间戳，新增的未引用 Final 图标不影响本配置；主配置与其他六个快照不重写。
+
+已逐条核对同一提交的 18 个完整规则源（含 LAN）、8 个兼容快照的语义覆盖及域名/IP/classical 语法，通过 YAML 重复键与结构、21 个策略组引用及循环、20 个 provider、31 条规则的引用与优先级及唯一 MATCH 兜底静态检查；21 个公开资源 URL 已检查可访问且与固定提交内容一致，修改文件另在切换 main 前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入链接和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)、[规则类型](https://stash.wiki/rules/rule-types)。
