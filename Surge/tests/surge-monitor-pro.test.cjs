@@ -1,9 +1,9 @@
-/* Surge Monitor Pro v4.3.0 simulated runtime tests (no dependencies).
+/* Surge Monitor Pro v4.4.2 simulated runtime tests (no dependencies).
  * node Surge/tests/surge-monitor-pro.test.cjs */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const filename=path.resolve(__dirname,'../scripts/surge-monitor-pro-v4.3.0.js');
+const filename=path.resolve(__dirname,'../scripts/surge-monitor-pro-v4.4.2.js');
 const source=fs.readFileSync(filename,'utf8');
 const entry=new vm.Script(source,{filename});
 const STORE='xy_surge_monitor_pro_v3', storage=new Map(), logs=[];
@@ -16,6 +16,7 @@ let speedData={in:12800000,out:2400000,downloadSpeedHistory:[0,1000000,2000000,3
 let diagnosticData={'log-level':'warning','log-file-size-limit':0,'debug-cpu-usage':false,'ponte-debug-notification':true};
 let hangSpeed=false;
 let interfaces=[];
+let omitUptime=false, holdEpoch=false, pendingEpoch=null;
 class FakeDate extends Date{
  constructor(...a){super(...(a.length?a:[now]));}
  static now(){return now;}
@@ -24,7 +25,7 @@ const ok=(yes,label)=>{assert.ok(yes,label);checks++;};
 const saved=()=>JSON.parse(storage.get(STORE)||'null');
 function metrics(){
  return ['surge_memory_bytes '+Math.round(mib*1048576),
-  'surge_uptime_seconds '+Math.max(0,Math.floor((now-boot)/1000)),
+  ...(omitUptime?[]:['surge_uptime_seconds '+Math.max(0,Math.floor((now-boot)/1000))]),
   'surge_active_requests '+active,'surge_dns_cache_entries '+dns,
   'surge_build_info{version="'+ver+'",build="'+build+'",system="'+os+'"} 1',
   'surge_policy_in_bytes_total{policy="DIRECT"} 1234',
@@ -45,7 +46,7 @@ eventName='profile-reloaded',lang='zh',speed='off',diagnostics=false,traffic='on
    $environment:{system:os,'surge-version':ver,'surge-build':build},
    $persistentStore:{read:k=>storage.get(k)||null,write:(v,k)=>{storage.set(k,v);return true;}},
    $httpAPI:(method,url,body,cb)=>{
-    if(url==='/v1/traffic')cb({startTime:boot/1000});
+    if(url==='/v1/traffic'){const value={startTime:boot/1000};if(holdEpoch){pendingEpoch=()=>cb(value);}else cb(value);}
     else if(url==='/v1/metrics'){requests++;cb(bad?{error:'unavailable'}:metrics());}
     else if(url==='/v1/profiles/reload'){reloads++;cb({success:true});}
     else if(url==='/v1/traffic/speed'){assert.equal(method,'GET');speedCalls++;if(!hangSpeed)cb(speedData);}
@@ -344,5 +345,48 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  ok(panel.content.startsWith('内存达到预警线'),'Important warning stays above details');
  ok(panel.content.includes('已记录累计'),'Detailed cumulative preserved');
  ok(!/电池电量|电量消耗|Battery energy/.test(panel.content),'No fabricated energy values');
- console.log('Surge Monitor Pro v4.3.0: '+checks+' assertions passed');
+
+ tick(6);mib=27;
+ for (const malformed of [
+   'surge_interface_in_bytes_total',
+   'surge_interface_out_bytes_total{interface="Broken"}',
+   'surge_interface_out_bytes_total{interface="Broken"} 0.5',
+   'surge_interface_in_bytes_total{interface="Broken"} 9007199254740992'
+ ]) {
+   interfaces=[...iface('Wi-Fi',100,50),malformed];
+   panel=await run('panel',{button:true,view:'detail'});
+   ok(panel.content.includes('本次流量暂不可读')&&panel.title==='实时内存 27.0 MiB','Malformed candidate never silently omitted');
+ }
+ interfaces=[...iface('Wi-Fi',9007199254740991,1)];
+ panel=await run('panel',{button:true,view:'detail'});
+ ok(panel.content.includes('本次流量暂不可读'),'Sum overflow rejected');
+ interfaces=[...iface('Wi-Fi','1e9','2e8').map(x=>x+'\r'),...iface('Cellular',999999999,0)];
+ panel=await run('panel',{button:true});
+ ok(panel.content.includes('本次流量 2.20 GB')&&panel.content.includes('↓ 2.00 GB'),'Scientific notation and CRLF accepted');
+ interfaces=iface('Wi-Fi',999999999,0);
+ panel=await run('panel',{button:true});
+ ok(panel.content.includes('本次流量 1.00 GB'),'Unit rollover avoids 1000 MB');
+ const beforeNoEpoch=storage.get(STORE);
+ omitUptime=true;
+ panel=await run('panel',{button:true,view:'detail'});
+ omitUptime=false;
+ ok(panel.content.includes('运行 暂无数据'),'Unknown live uptime not replaced by cached boot');
+ ok(storage.get(STORE)===beforeNoEpoch,'Unknown live boot does not change stored history');
+ holdEpoch=true;
+ const late=run('reloaded');
+ ok(typeof pendingEpoch==='function','Old reload callback held');
+ holdEpoch=false;
+ tick(6);boot=now;interfaces=iface('Wi-Fi',1200,200);
+ await run('start');
+ const newRunState=storage.get(STORE);
+ pendingEpoch();await late;
+ ok(storage.get(STORE)===newRunState,'Old reload cannot overwrite newer engine session');
+ tick(1);await run('reloaded');
+ ok(saved().reloadProbe.after===null,'Probe initially has no after observation');
+ tick(19);await run('sample');
+ ok(saved().reloadProbe.after===null,'Out-of-window reload delta stays unset');
+ const cache=storage.get(STORE), calls=requests;
+ await run();await run('panel',{view:'detail',lang:'en'});
+ ok(storage.get(STORE)===cache&&requests===calls,'No new passive requests or writes');
+ console.log('Surge Monitor Pro v4.4.2: '+checks+' assertions passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
