@@ -34,7 +34,7 @@ Stash 支持在覆写文件中合并 `proxy-providers` 字典，地区测速组�
 
 ## 注意事项
 
-本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-07。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
+本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-09。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
 
 原作者：Rabbit-Spec；本转换版本仅作兼容性适配，规则来源与版权归原作者所有。
 
@@ -243,3 +243,12 @@ Proxy 新增 bybit.eu、bybit.kz、bybit.org、ffbbbdc6d3c353211fe2ba39c9f744cd.
 跟进上游 `cdfae3a6a662e1ff103d3f5f0ec94d26d218cf4b`（09:30）：China 新增 jszxpm.com、nagi.fun、sdtsdt.net、sioeye.com、xhair.pro、zzlcjj.xyz 六条后缀，移除 690 条后缀，domain/text 快照共 109492 条。1 条 DOMAIN-KEYWORD,sleep.pokemon 不变，全部 109493 条源规则按原顺序完整覆盖；保留上游删除语义。仅更新 ChinaDomain 快照，其余规则变化为时间戳，主配置和其他七个快照不重写。
 
 已核对同一提交的 18 个完整规则源（含 LAN）与 8 个快照的逐条语义覆盖、域名/IP/classical 语法，通过 YAML 重复键与结构、21 个策略组引用及循环、20 个 provider、31 条规则的目标、优先级及唯一 MATCH 兜底静态检查；21 个公开资源 URL 可访问且内容一致，修改文件另在切换 main 前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入链接和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
+
+
+### 2026-12-09 Telegram / Proxy 域名同步
+
+跟进上游 `a22226d1fb26651862d4c8d442186d2b2f3a59a9`（2026-12-08 22:43）：Telegram 与 Proxy 将精确域名 `7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe` 更正为 `7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe`。已更新本仓库 Proxy domain/text 快照，保留精确匹配，域名仍为 27309 条；14 条 IP、1 条关键词不变，全部 27324 条源规则完整覆盖。Telegram 继续由现有 classical/text 远程 provider 获取，保留其高于 Proxy 的优先级。
+
+新增 WeChat.list 与其上游生成流程尚未被 Surge-EN 主配置引用，本次不新增策略组或分流。其余规则变化仅为时间戳；主配置和其他七个快照不重写。
+
+已核对同一提交的 18 个完整规则源（含 LAN）、8 个兼容快照的逐条语义覆盖及域名/IP/classical 语法，通过 YAML 重复键与结构、21 个策略组引用及循环、20 个 provider、31 条规则的目标与优先级及唯一 MATCH 兜底静态检查；21 个公开资源 URL 可访问且内容一致，修改文件另在切换 main 前按新提交 URL 校验。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入链接和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)、[规则类型](https://stash.wiki/rules/rule-types)。

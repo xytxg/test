@@ -1,7 +1,7 @@
 # ProxyDomain.txt - Stash compatible rules
 # Extracted from original Proxy.list; domain/IP optimized; other rules preserved.
 # Upstream: https://github.com/Rabbit-Spec/Surge/tree/Master/Rules
-# Snapshot generated 2026-12-06; re-generate after upstream updates.
+# Snapshot generated 2026-12-09; re-generate after upstream updates.
 +.snbforums.com
 +.asuswrt-merlin.net
 +.caldigit.com
@@ -10,7 +10,7 @@
 +.home-assistant.io
 +.betterdisplay.pro
 +.tiktokcdn.com
-7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe
+7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe
 +.github.com
 +.github.io
 +.githubapp.com
