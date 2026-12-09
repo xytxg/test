@@ -252,3 +252,10 @@ Proxy 新增 bybit.eu、bybit.kz、bybit.org、ffbbbdc6d3c353211fe2ba39c9f744cd.
 新增 WeChat.list 与其上游生成流程尚未被 Surge-EN 主配置引用，本次不新增策略组或分流。其余规则变化仅为时间戳；主配置和其他七个快照不重写。
 
 已核对同一提交的 18 个完整规则源（含 LAN）、8 个兼容快照的逐条语义覆盖及域名/IP/classical 语法，通过 YAML 重复键与结构、21 个策略组引用及循环、20 个 provider、31 条规则的目标与优先级及唯一 MATCH 兜底静态检查；21 个公开资源 URL 可访问且内容一致，修改文件另在切换 main 前按新提交 URL 校验。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入链接和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)、[规则类型](https://stash.wiki/rules/rule-types)。
+
+
+### 2026-12-09 China 规则同步
+
+跟进上游 `750ff581c142c39a475c607b079a4985e3977cdd`（12:22）：China 新增 265 条、移除 944 条域名后缀，已转换为 domain/text 快照，共 108813 条；1 条 DOMAIN-KEYWORD,sleep.pokemon 不变，全部 108814 条源规则按原顺序完整覆盖，保留上游删除语义。其余 24 个规则文件仅更新时间戳；主配置和其他七个快照不重写。
+
+已核对同一提交的 18 个完整规则源（含 LAN）、8 个快照的逐条语义覆盖及域名/IP/classical 语法，通过 YAML 重复键与结构、21 个策略组引用及循环、20 个 provider、31 条规则的目标与优先级及唯一 MATCH 兜底静态检查；21 个公开资源 URL 可访问且与固定提交内容一致，修改文件另在切换 main 前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入链接及私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
