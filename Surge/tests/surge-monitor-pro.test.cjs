@@ -1,9 +1,9 @@
-/* Surge Monitor Pro v4.4.2 simulated runtime tests (no dependencies).
+/* Surge Monitor Pro v4.5.1 simulated runtime tests (no dependencies).
  * node Surge/tests/surge-monitor-pro.test.cjs */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const filename=path.resolve(__dirname,'../scripts/surge-monitor-pro-v4.4.2.js');
+const filename=path.resolve(__dirname,'../scripts/surge-monitor-pro-v4.5.1.js');
 const source=fs.readFileSync(filename,'utf8');
 const entry=new vm.Script(source,{filename});
 const STORE='xy_surge_monitor_pro_v3', storage=new Map(), logs=[];
@@ -14,7 +14,7 @@ let requests=0,reloads=0,checks=0;
 let speedCalls=0, diagnosticCalls=0, otherCalls=0;
 let speedData={in:12800000,out:2400000,downloadSpeedHistory:[0,1000000,2000000,3000000],uploadSpeedHistory:[0,1000,2000,3000]};
 let diagnosticData={'log-level':'warning','log-file-size-limit':0,'debug-cpu-usage':false,'ponte-debug-notification':true};
-let hangSpeed=false;
+let hangSpeed=false, holdSpeed=false, pendingSpeed=null, holdMetrics=false, pendingMetrics=null, shortDeadline=false, interfaceFirst=false;
 let interfaces=[];
 let omitUptime=false, holdEpoch=false, pendingEpoch=null;
 class FakeDate extends Date{
@@ -24,12 +24,12 @@ class FakeDate extends Date{
 const ok=(yes,label)=>{assert.ok(yes,label);checks++;};
 const saved=()=>JSON.parse(storage.get(STORE)||'null');
 function metrics(){
- return ['surge_memory_bytes '+Math.round(mib*1048576),
+ return [...(interfaceFirst?interfaces:[]),'surge_memory_bytes '+Math.round(mib*1048576),
   ...(omitUptime?[]:['surge_uptime_seconds '+Math.max(0,Math.floor((now-boot)/1000))]),
   'surge_active_requests '+active,'surge_dns_cache_entries '+dns,
   'surge_build_info{version="'+ver+'",build="'+build+'",system="'+os+'"} 1',
   'surge_policy_in_bytes_total{policy="DIRECT"} 1234',
-  ...(bans===null?[]:['surge_active_bans '+bans]),...interfaces].join('\n');
+  ...(bans===null?[]:['surge_active_bans '+bans]),...(interfaceFirst?[]:interfaces)].join('\n');
 }
 function run(mode='panel',{button=false,view='glance',key='test-key',tap='refresh',
 eventName='profile-reloaded',lang='zh',speed='off',diagnostics=false,traffic='on'}={}){
@@ -38,7 +38,7 @@ eventName='profile-reloaded',lang='zh',speed='off',diagnostics=false,traffic='on
   let finished=false;
   const finish=v=>{if(finished)return;finished=true;clearTimeout(timer);resolve(v);};
   const context={
-   Date:FakeDate,Promise,setTimeout,clearTimeout,console:{log:x=>logs.push(String(x))},
+   Date:FakeDate,Promise,setTimeout:(f,ms)=>setTimeout(f,shortDeadline&&ms===4500?20:ms),clearTimeout,console:{log:x=>logs.push(String(x))},
    $trigger:button?'button':'auto-interval',
    $argument:'mode='+mode+'&lang='+lang+'&view='+view+'&api_key='+key+'&tap='+tap+
      '&api_port=6171&warn_mib=45&growth_mib=10&speed='+speed+'&diagnostics='+diagnostics+'&traffic='+traffic,
@@ -49,7 +49,7 @@ eventName='profile-reloaded',lang='zh',speed='off',diagnostics=false,traffic='on
     if(url==='/v1/traffic'){const value={startTime:boot/1000};if(holdEpoch){pendingEpoch=()=>cb(value);}else cb(value);}
     else if(url==='/v1/metrics'){requests++;cb(bad?{error:'unavailable'}:metrics());}
     else if(url==='/v1/profiles/reload'){reloads++;cb({success:true});}
-    else if(url==='/v1/traffic/speed'){assert.equal(method,'GET');speedCalls++;if(!hangSpeed)cb(speedData);}
+    else if(url==='/v1/traffic/speed'){assert.equal(method,'GET');speedCalls++;if(holdSpeed)pendingSpeed=()=>cb(speedData);else if(!hangSpeed)cb(speedData);}
     else if(url==='/v1/diagnostic-settings'){assert.equal(method,'GET');diagnosticCalls++;cb(diagnosticData);}
     else {otherCalls++;cb({error:'unknown endpoint'});}
    },
@@ -58,6 +58,7 @@ eventName='profile-reloaded',lang='zh',speed='off',diagnostics=false,traffic='on
     assert.equal(opt.url,'http://127.0.0.1:6171/v1/metrics');
     assert.equal(opt.headers['X-Key'],key);
     if(failOnce){failOnce=false;cb('unavailable',null,null);return;}
+    if(holdMetrics){pendingMetrics=cb;return;}
     cb(null,{status},bad?'':metrics());
    }},
    $done:finish
@@ -388,5 +389,36 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  const cache=storage.get(STORE), calls=requests;
  await run();await run('panel',{view:'detail',lang:'en'});
  ok(storage.get(STORE)===cache&&requests===calls,'No new passive requests or writes');
- console.log('Surge Monitor Pro v4.4.2: '+checks+' assertions passed');
+
+ // Combined parser accepts arbitrary order, rejects malformed traffic independently.
+ tick(6);mib=28;bans=0;interfaces=iface('Wi-Fi',1000000000,200000000);interfaceFirst=true;
+ panel=await run('panel',{button:true});
+ ok(panel.title==='实时内存 28.0 MiB'&&panel.content.includes('本次流量 1.20 GB'),'Interface counters before gauges');
+ interfaces.push('surge_interface_in_bytes_total{interface="bad"}');
+ panel=await run('panel',{button:true,view:'detail'});
+ ok(panel.title==='实时内存 28.0 MiB'&&panel.content.includes('本次流量暂不可读'),'Malformed early traffic still reads later gauges');
+ panel=await run('panel',{button:true,traffic:'off'});
+ ok(panel.title==='实时内存 28.0 MiB'&&!panel.content.includes('本次流量'),'Disabled traffic ignores malformed rows');
+ interfaceFirst=false;interfaces=iface('Wi-Fi',100,50);
+ // Callback after deadline must not even inspect the response body.
+ shortDeadline=true;holdMetrics=true;
+ const timed=await run('panel',{button:true});
+ holdMetrics=false;shortDeadline=false;
+ ok(timed.content.includes('实时读取失败'),'Deadline fallback rendered');
+ let inspected=0;
+ pendingMetrics(null,{status:200},{get content(){inspected++;return metrics();}});
+ ok(inspected===0,'Late response skips parsing completely');
+ // A delayed speed read must not present a prior session as live.
+ holdSpeed=true;
+ const slowPanel=run('panel',{button:true,speed:'tap'});
+ await Promise.resolve();await Promise.resolve();await Promise.resolve();
+ holdSpeed=false;tick(6);boot=now;mib=24;await run('start');
+ const newer=storage.get(STORE);
+ pendingSpeed();panel=await slowPanel;
+ ok(panel.title==='内存 24.0 MiB'&&panel.content.includes('运行会话已变化'),'New session beats delayed live snapshot');
+ ok(!panel.content.includes('MB/s')&&storage.get(STORE)===newer,'Discard obsolete speed and keep state read-only');
+ const passiveCalls=requests, passiveState=storage.get(STORE);
+ await run();await run('panel',{view:'detail',lang:'en'});
+ ok(requests===passiveCalls&&storage.get(STORE)===passiveState,'Passive rendering still has zero I/O writes or requests');
+ console.log('Surge Monitor Pro v4.5.1: '+checks+' assertions passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
