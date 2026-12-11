@@ -1,7 +1,7 @@
 # AIGC.list - Stash compatible rules
 # Classical/text Surge rules with malformed inline comments removed.
 # Upstream: https://github.com/Rabbit-Spec/Surge/tree/Master/Rules
-# Snapshot generated 2026-12-06; re-generate after upstream updates.
+# Snapshot generated 2026-12-11; re-generate after upstream updates.
 DOMAIN-SUFFIX,cursor.com
 DOMAIN-SUFFIX,cursor.sh
 DOMAIN,7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe
@@ -361,6 +361,8 @@ DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com
 DOMAIN-SUFFIX,q.eu-central-1.amazonaws.com
 DOMAIN-SUFFIX,q.us-east-1.amazonaws.com
 DOMAIN-SUFFIX,qoder.com
+DOMAIN-SUFFIX,qwen.ai
+DOMAIN-SUFFIX,qwenlm.ai
 DOMAIN-SUFFIX,recraft.ai
 DOMAIN-SUFFIX,repl.co
 DOMAIN-SUFFIX,repl.it
