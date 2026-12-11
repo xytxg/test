@@ -1,16 +1,16 @@
-/* Surge Monitor Pro v4.5.1 simulated runtime tests (no dependencies).
+/* Surge Monitor Pro v4.6.0 simulated runtime tests (no dependencies).
  * node Surge/tests/surge-monitor-pro.test.cjs */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const filename=path.resolve(__dirname,'../scripts/surge-monitor-pro-v4.5.1.js');
+const filename=path.resolve(__dirname,'../scripts/surge-monitor-pro-v4.6.0.js');
 const source=fs.readFileSync(filename,'utf8');
 const entry=new vm.Script(source,{filename});
 const STORE='xy_surge_monitor_pro_v3', storage=new Map(), logs=[];
 let now=1795592400000, boot=now-600000, mib=30, dns=140, active=18;
 let build='4500',ver='6.12.0',os='iOS',status=200,bad=false,failOnce=false;
 let bans=null;
-let requests=0,reloads=0,checks=0;
+let requests=0,reloads=0,checks=0,writes=0,holdRetry=false,pendingRetry=null,holdEpochRead=false;
 let speedCalls=0, diagnosticCalls=0, otherCalls=0;
 let speedData={in:12800000,out:2400000,downloadSpeedHistory:[0,1000000,2000000,3000000],uploadSpeedHistory:[0,1000,2000,3000]};
 let diagnosticData={'log-level':'warning','log-file-size-limit':0,'debug-cpu-usage':false,'ponte-debug-notification':true};
@@ -38,15 +38,15 @@ eventName='profile-reloaded',lang='zh',speed='off',diagnostics=false,traffic='on
   let finished=false;
   const finish=v=>{if(finished)return;finished=true;clearTimeout(timer);resolve(v);};
   const context={
-   Date:FakeDate,Promise,setTimeout:(f,ms)=>setTimeout(f,shortDeadline&&ms===4500?20:ms),clearTimeout,console:{log:x=>logs.push(String(x))},
+   Date:FakeDate,Promise,setTimeout:(f,ms)=>{if(holdRetry&&ms===650){pendingRetry=f;return 0;}return setTimeout(f,shortDeadline&&ms===4500?20:ms);},clearTimeout,console:{log:x=>logs.push(String(x))},
    $trigger:button?'button':'auto-interval',
    $argument:'mode='+mode+'&lang='+lang+'&view='+view+'&api_key='+key+'&tap='+tap+
      '&api_port=6171&warn_mib=45&growth_mib=10&speed='+speed+'&diagnostics='+diagnostics+'&traffic='+traffic,
    $event:{name:eventName},
    $environment:{system:os,'surge-version':ver,'surge-build':build},
-   $persistentStore:{read:k=>storage.get(k)||null,write:(v,k)=>{storage.set(k,v);return true;}},
+   $persistentStore:{read:k=>storage.get(k)||null,write:(v,k)=>{writes++;storage.set(k,v);return true;}},
    $httpAPI:(method,url,body,cb)=>{
-    if(url==='/v1/traffic'){const value={startTime:boot/1000};if(holdEpoch){pendingEpoch=()=>cb(value);}else cb(value);}
+    if(url==='/v1/traffic'){const value={startTime:boot/1000};if(holdEpochRead){pendingEpoch=()=>cb({startTime:boot/1000});}else if(holdEpoch){pendingEpoch=()=>cb(value);}else cb(value);}
     else if(url==='/v1/metrics'){requests++;cb(bad?{error:'unavailable'}:metrics());}
     else if(url==='/v1/profiles/reload'){reloads++;cb({success:true});}
     else if(url==='/v1/traffic/speed'){assert.equal(method,'GET');speedCalls++;if(holdSpeed)pendingSpeed=()=>cb(speedData);else if(!hangSpeed)cb(speedData);}
@@ -420,5 +420,55 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  const passiveCalls=requests, passiveState=storage.get(STORE);
  await run();await run('panel',{view:'detail',lang:'en'});
  ok(requests===passiveCalls&&storage.get(STORE)===passiveState,'Passive rendering still has zero I/O writes or requests');
- console.log('Surge Monitor Pro v4.5.1: '+checks+' assertions passed');
+
+ {
+ // v4.6: absent optional values do not inflate JSON; legitimate zero remains.
+ tick(6);bans=null;dns=NaN;active=NaN;interfaces=iface('Wi-Fi',500,100);
+ await run('sample');
+ let last=saved().samples.at(-1);
+ ok(!('bans' in last)&&!('dns' in last)&&!('active' in last),'Missing optional metrics omitted from cache');
+ const oldShape={...last,bans:null,dns:null,active:null};
+ const perPoint=JSON.stringify(oldShape).length-JSON.stringify(last).length;
+ ok(perPoint===37,'Sparse sample removes 37 ASCII bytes when all three optional gauges absent');
+ const sparsePanel=await run('panel',{view:'detail'});
+ const sparseState=storage.get(STORE);
+ const legacy=saved();Object.assign(legacy.samples.at(-1),{bans:null,dns:null,active:null});
+ storage.set(STORE,JSON.stringify(legacy));
+ const legacyPanel=await run('panel',{view:'detail'});
+ ok(sparsePanel.title===legacyPanel.title&&sparsePanel.content===legacyPanel.content,'Null and absent legacy fields render identically');
+ storage.set(STORE,sparseState);
+ bans=0;dns=0;active=0;tick(6);dns=0;await run('sample');
+ last=saved().samples.at(-1);
+ ok(last.bans===0&&last.dns===0&&last.active===0,'Real zero gauges preserved');
+ const identical=storage.get(STORE), sameWrites=writes;
+ await run('sample');
+ ok(writes===sameWrites&&storage.get(STORE)===identical,'Exact duplicate sample skips serialization/write');
+ interfaces=iface('Wi-Fi',501,100);await run('sample');
+ ok(writes===sameWrites+1&&saved().trafficSnapshot.down===501,'Changed counter at same timestamp still saved');
+ mib=25;await run('sample');
+ ok(saved().samples.at(-1).v===25,'Changed memory at same timestamp still saved');
+ // Retry after startup failure is unnecessary once a newer sampler succeeds.
+ tick(6);failOnce=true;holdRetry=true;
+ const retry=run('start');
+ for(let i=0;i<8&&!pendingRetry;i++)await Promise.resolve();
+ ok(typeof pendingRetry==='function','Startup retry waiting');
+ holdRetry=false;tick(1);await run('sample');
+ const afterNew=storage.get(STORE), retryCalls=requests, retryWrites=writes;
+ pendingRetry();await retry;
+ ok(requests===retryCalls&&writes===retryWrites&&storage.get(STORE)===afterNew,'Superseded retry makes no second API request or write');
+ // Metrics obtained before a new boot must not inherit fallback boot timestamp.
+ tick(6);omitUptime=true;holdEpochRead=true;pendingEpoch=null;
+ const beforeBoot=storage.get(STORE), beforeBootWrites=writes;
+ const mixed=run('sample');
+ for(let i=0;i<8&&!pendingEpoch;i++)await Promise.resolve();
+ ok(typeof pendingEpoch==='function','Fallback traffic API held');
+ tick(1);boot=now;pendingEpoch();await mixed;
+ omitUptime=false;holdEpochRead=false;
+ ok(writes===beforeBootWrites&&storage.get(STORE)===beforeBoot,'Reject metrics read before returned boot');
+ // Passive panel uses a synchronous cache path and no HTTP requests or writes.
+ const passiveBefore=requests, writeBefore=writes;
+ await run();await run('panel',{view:'detail',lang:'en'});
+ ok(requests===passiveBefore&&writes===writeBefore,'Passive panel remains read-only and offline');
+ }
+ console.log('Surge Monitor Pro v4.6.0: '+checks+' assertions passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
