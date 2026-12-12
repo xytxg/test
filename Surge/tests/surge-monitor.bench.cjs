@@ -44,11 +44,16 @@ async function runtime(file){
     panel=null;
     execute('mode=panel&view='+view+'&speed=tap&diagnostics=false&tap=refresh&warn_mib=45&growth_mib=10'+args,
       'auto-interval',store,v=>{panel=v;},null,Clock);
-    assert.ok(panel?.content.includes('3.20 GB'));
+    assert.equal(panel?.title,'内存 27.0 MiB');
     return panel.content;
   }
   assert.match(passive('detail'),/240\/240/);
-  const rows=passive('glance').split('\n').length;
+  const glance=passive('glance');
+  if(file==='surge-monitor-v'+version+'.js'){
+    assert.match(glance,/本次峰值 27\.0 MiB/);
+    assert.doesNotMatch(glance,/流量|网速/);
+  }
+  const rows=glance.split('\n').length;
   assert.equal(writes,1);
   async function measure(mode,n){
     const before=writes;

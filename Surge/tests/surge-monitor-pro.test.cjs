@@ -1,4 +1,4 @@
-/* Surge Monitor v5.0.0 simulated runtime tests (no dependencies).
+/* Surge Monitor v5.0.1 simulated runtime tests (no dependencies).
  * node Surge/tests/surge-monitor-pro.test.cjs */
 'use strict';
 const assert=require('node:assert/strict');
@@ -120,6 +120,7 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  for(let i=0;i<5;i++){tick(6,2.6);await run('sample');}
  panel=await run();
  ok(panel.content.includes('内存持续上涨'),'Sustained growth warning');
+ ok(!panel.content.includes('近30分钟') && panel.content.includes('本次峰值'),'Growth alarm replaces duplicate delta but keeps peak');
  ok((await run('panel',{view:'compact'})).content.includes('24h峰'),'Peak displayed in overview');
  ok(!panel.content.includes('24h峰'),'Glance retains growth alerts without full day statistics');
  ok(panel['icon-color']==='#FF9500','Growth warning color');
@@ -266,7 +267,13 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  const passive=await run('panel',{speed:'tap',diagnostics:true,view:'detail'});
  ok(speedCalls===sp0 && diagnosticCalls===dg0,'Automatic panel never polls new APIs');
  ok(!passive.content.includes('MB/s'),'Automatic panel never presents old speed as live');
- const liveSpeed=await run('panel',{button:true,speed:'tap'});
+ const memCalls=requests;
+ for(const view of ['glance','compact']){
+  const refreshed=await run('panel',{button:true,speed:'tap',view,diagnostics:true});
+  ok(refreshed.title.startsWith('实时内存 ')&&!/流量|网速|MB\/s|下载|上传/.test(refreshed.content),view+' refresh is memory first');
+ }
+ ok(speedCalls===sp0 && diagnosticCalls===dg0 && requests===memCalls+2,'Memory views issue only one metrics request each even with optional features enabled');
+ const liveSpeed=await run('panel',{button:true,speed:'tap',view:'detail'});
  ok(liveSpeed.content.includes('↓ 12.8 MB/s · ↑ 2.40 MB/s'),'Official bytes/s formatted as decimal rates');
  ok(speedCalls===sp0+1 && diagnosticCalls===dg0,'Only one optional speed read');
  ok(storage.get(STORE)===pre,'Speed snapshot never persists');
@@ -293,7 +300,7 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  const partial=await run('panel',{button:true,speed:'tap',view:'detail'});
  ok(!partial.content.includes('下载 近')&&partial.content.includes('上传 近2秒'),'Malformed history is not treated as zero');
  speedData={in:'12',out:1};
- ok((await run('panel',{button:true,speed:'tap'})).content.includes('网速暂不可读'),'Invalid current numeric data rejected');
+ ok((await run('panel',{button:true,speed:'tap',view:'detail'})).content.includes('网速暂不可读'),'Invalid current numeric data rejected');
  speedData={in:1,out:1,downloadSpeedHistory:Array(65).fill(1000),uploadSpeedHistory:Array(60).fill(0)};
  const bounded=await run('panel',{button:true,speed:'tap',view:'detail'});
  ok(bounded.content.includes('下载 近60秒均'),'History capped at last 60 seconds');
@@ -304,7 +311,7 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  ok(speedCalls===sp1&&diagnosticCalls===dg1,'Cron, disabled speed, non-detail diagnostics and reload add no optional requests');
  ok(otherCalls===0,'No unexpected APIs');
  hangSpeed=true;
- const delayed=await run('panel',{button:true,speed:'tap'});
+ const delayed=await run('panel',{button:true,speed:'tap',view:'detail'});
  hangSpeed=false;
  ok(delayed.title.startsWith('实时内存 ')&&delayed.content.includes('网速暂不可读'),'Optional timeout is isolated');
 
@@ -320,7 +327,8 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  ok(requests===q0+1,'Traffic reuses one metrics request');
  ok(saved().trafficSnapshot.down===3000000000&&saved().trafficSnapshot.up===500000000,'All interface directions summed, policy ignored');
  panel=await run();
- ok(panel.content.includes('本次流量 3.50 GB\n↓ 3.00 GB · ↑ 500.00 MB'),'Cached session usage displayed');
+ ok(panel.content.startsWith('本次峰值 27.0 MiB') && !panel.content.includes('流量'),'First sample resets the peak without an invented trend');
+ ok((await run('panel',{view:'detail'})).content.includes('本次流量 3.50 GB\n↓ 3.00 GB · ↑ 500.00 MB'),'Detail preserves cached session usage');
  ok(requests===q0+1,'No extra automatic API requests');
  ok(panel.content.split('\n').length<=3,'Glance remains compact with traffic');
  const trafficState=storage.get(STORE);
@@ -344,7 +352,7 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  const eng=await run('panel',{view:'detail',lang:'en'});
  ok(eng.content.includes('Recorded total 5.20 GB')&&!/[\u3400-\u9fff]/.test(eng.title+eng.content),'English traffic display');
  interfaces=iface('Wi-Fi',0,0);
- panel=await run('panel',{button:true});
+ panel=await run('panel',{button:true,view:'detail'});
  ok(panel.content.includes('本次流量 0 B'),'Valid idle counters show zero');
  for(const broken of [
    ['surge_interface_in_bytes_total{interface="Wi-Fi"} 100'],
@@ -365,15 +373,18 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  tick(6);interfaces=iface('Wi-Fi',3000000000,200000000);mib=29;await run('sample');
  const layoutState=storage.get(STORE), layoutCalls=requests;
  panel=await run();
- ok(panel.content.startsWith('本次流量 3.20 GB\n↓ 3.00 GB · ↑ 200.00 MB'),'Short native traffic rows take priority');
+ ok(panel.content.startsWith('较上次  ↑ 2.0 MiB\n本次峰值 29.0 MiB\n运行 '),'Memory change, session peak, then uptime');
+ ok(!/流量|网速|GB|MB\/s/.test(panel.content),'Traffic values stay out of the main panel');
  const overview=await run('panel',{view:'compact'});
- ok(overview.content.includes('请求') && overview.content.indexOf('本次流量')<overview.content.indexOf('请求'),'Network overview before supporting metrics');
+ ok(overview.content.includes('请求') && !overview.content.includes('本次流量') && overview.content.startsWith('较上次'),'Compact keeps memory trends above supporting metrics');
  ok(panel.content.split('\n').length===3,'Normal glance fits three rows');
  ok(!/请求|DNS|1h均|24h峰|趋势/.test(panel.content),'Glance avoids secondary metrics');
- ok(panel.icon==='waveform.path.ecg' && panel['icon-color']==='#0D9488','Healthy icon');
+ ok(panel.icon==='memorychip' && panel['icon-color']==='#0D9488','Healthy icon');
  ok(storage.get(STORE)===layoutState&&requests===layoutCalls,'Layout adds no data access');
  const enLayout=await run('panel',{lang:'en'});
- ok(enLayout.content.startsWith('Session traffic 3.20 GB\n↓ 3.00 GB · ↑ 200.00 MB'),'English follows same layout');
+ ok(enLayout.content.startsWith('Since last  ↑ 2.0 MiB\nSession peak 29.0 MiB\nUp ') && !enLayout.content.includes('traffic'),'English follows memory layout');
+ const currentDetail=await run('panel',{view:'detail'});
+ ok(currentDetail.content.includes('本次流量 3.20 GB\n↓ 3.00 GB · ↑ 200.00 MB') && currentDetail.content.indexOf('本次流量')>currentDetail.content.indexOf('有效样本'),'Optional network values follow memory and runtime details');
  mib=50;panel=await run('panel',{button:true,view:'detail'});
  ok(panel.content.startsWith('内存达到预警线'),'Important warning stays above details');
  ok(panel.content.includes('已记录累计'),'Detailed cumulative preserved');
@@ -394,10 +405,10 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  panel=await run('panel',{button:true,view:'detail'});
  ok(panel.content.includes('本次流量暂不可读'),'Sum overflow rejected');
  interfaces=[...iface('Wi-Fi','1e9','2e8').map(x=>x+'\r'),...iface('Cellular',999999999,0)];
- panel=await run('panel',{button:true});
+ panel=await run('panel',{button:true,view:'detail'});
  ok(panel.content.includes('本次流量 2.20 GB')&&panel.content.includes('↓ 2.00 GB'),'Scientific notation and CRLF accepted');
  interfaces=iface('Wi-Fi',999999999,0);
- panel=await run('panel',{button:true});
+ panel=await run('panel',{button:true,view:'detail'});
  ok(panel.content.includes('本次流量 1.00 GB'),'Unit rollover avoids 1000 MB');
  const beforeNoEpoch=storage.get(STORE);
  omitUptime=true;
@@ -424,12 +435,12 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
 
  // Combined parser accepts arbitrary order, rejects malformed traffic independently.
  tick(6);mib=28;bans=0;interfaces=iface('Wi-Fi',1000000000,200000000);interfaceFirst=true;
- panel=await run('panel',{button:true});
+ panel=await run('panel',{button:true,view:'detail'});
  ok(panel.title==='实时内存 28.0 MiB'&&panel.content.includes('本次流量 1.20 GB'),'Interface counters before gauges');
  interfaces.push('surge_interface_in_bytes_total{interface="bad"}');
  panel=await run('panel',{button:true,view:'detail'});
  ok(panel.title==='实时内存 28.0 MiB'&&panel.content.includes('本次流量暂不可读'),'Malformed early traffic still reads later gauges');
- panel=await run('panel',{button:true,traffic:'off'});
+ panel=await run('panel',{button:true,traffic:'off',view:'detail'});
  ok(panel.title==='实时内存 28.0 MiB'&&!panel.content.includes('本次流量'),'Disabled traffic ignores malformed rows');
  interfaceFirst=false;interfaces=iface('Wi-Fi',100,50);
  // Callback after deadline must not even inspect the response body.
@@ -442,7 +453,7 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  ok(inspected===0,'Late response skips parsing completely');
  // A delayed speed read must not present a prior session as live.
  holdSpeed=true;
- const slowPanel=run('panel',{button:true,speed:'tap'});
+ const slowPanel=run('panel',{button:true,speed:'tap',view:'detail'});
  await Promise.resolve();await Promise.resolve();await Promise.resolve();
  holdSpeed=false;tick(6);boot=now;mib=24;await run('start');
  const newer=storage.get(STORE);
@@ -537,7 +548,7 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  storage.clear();storage.set(LEGACY,legacyValue);
  const startWrites=writes, startRequests=requests;
  const oldPanel=await run(), oldDetail=await run('panel',{view:'detail'});
- ok(oldPanel.content.startsWith('本次流量 3.20 GB') && oldDetail.content.includes('已记录累计 9.30 GB'),'Upgrade can preview stored totals before first sample');
+ ok(oldPanel.content.includes('本次峰值 41.0 MiB') && oldDetail.content.includes('本次流量 3.20 GB') && oldDetail.content.includes('已记录累计 9.30 GB'),'Upgrade preserves run peak and recorded totals before first sample');
  ok(writes===startWrites && requests===startRequests && !storage.has(STORE),'No migration or requests from passive reads');
  ok(oldDetail.content.includes('24h峰 41.0') && oldDetail.content.includes('上个 Build 4499'),'Historical peaks isolated from earlier run');
  await run('panel',{button:true});
@@ -567,25 +578,33 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  storage.set(STORE,JSON.stringify({...packed,history:'not-json'}));
  ok((await run()).title===panel.title && (await run('panel',{view:'detail'})).content.includes('有效样本 6/240'),'Broken older rows do not hide valid recent readings');
  storage.set(STORE,JSON.stringify({...packed,trafficSnapshot:{...packed.trafficSnapshot,t:now-1}}));
- ok(!(await run()).content.includes('本次流量'),'Mismatched memory and traffic snapshots never displayed together');
+ ok(!(await run('panel',{view:'detail'})).content.includes('本次流量 3.20 GB'),'Mismatched memory and traffic snapshots never displayed together');
  storage.set(STORE,encoded);
  speedData={in:12800000,out:2400000};
+ const optionalBefore=speedCalls, memoryBefore=requests;
  const live=await run('panel',{button:true,speed:'tap'});
- ok(live.content.split('\n').length===3 && live.content.includes('↓ 12.8 MB/s · ↑ 2.40 MB/s') && !live.content.includes('↓ 3.00 GB'),'Live rates reuse the direction row');
- ok((await run()).content===panel.content && storage.get(STORE)===encoded,'Next automatic read restores byte counts');
+ ok(live.content.split('\n').length===3 && live.content.includes('近30分钟') && live.content.includes('本次峰值 41.0 MiB') && !live.content.includes('GB'),'Session peak outside six-point window remains visible on refresh');
+ ok((await run()).content===panel.content && storage.get(STORE)===encoded,'Real-time memory does not overwrite background samples');
  const wider=await run('panel',{button:true,speed:'tap',view:'compact'});
- ok(wider.content.includes('↓ 3.00 GB') && wider.content.includes('12.8 MB/s'),'Compact can show both directions and rates');
+ ok(wider.content.includes('24h峰 41.0') && !/流量|网速|MB\/s/.test(wider.content),'Compact view retains full memory history without rates');
+ ok(requests===memoryBefore+2 && speedCalls===optionalBefore,'Two memory taps make two requests total');
+ mib=43;
+ const higher=await run('panel',{button:true,speed:'tap'});
+ ok(higher.title==='实时内存 43.0 MiB' && higher.content.includes('本次峰值 43.0 MiB') && saved().high===41,'Manual high is a read-only preview');
+ mib=28;
+ const network=await run('panel',{view:'detail',button:true,speed:'tap'});
+ ok(network.content.includes('↓ 3.00 GB') && network.content.includes('12.8 MB/s') && speedCalls===optionalBefore+1,'Explicit detail refresh still supports speed and counters');
  const idleTraffic=await run('panel',{traffic:'off'});
  ok(!idleTraffic.content.includes('GB') && idleTraffic.content.includes('运行 '),'Traffic toggle keeps uptime');
  speedData={in:999999,out:999.9};
- const rounded=await run('panel',{button:true,speed:'tap'});
+ const rounded=await run('panel',{button:true,speed:'tap',view:'detail'});
  ok(rounded.content.includes('↓ 1.00 MB/s · ↑ 1.00 KB/s'),'Rounding carries over both rate unit boundaries');
  const warning=await run('panel',{warn:25});
  ok(warning.content.startsWith('内存达到预警线 25 MiB') && warning.icon==='exclamationmark.triangle.fill','Custom threshold is applied to cached values');
 
  // A late optional response cannot overwrite a newer observation in the same run.
  holdSpeed=true;pendingSpeed=null;
- const delayed=run('panel',{button:true,speed:'tap'});
+ const delayed=run('panel',{button:true,speed:'tap',view:'detail'});
  for(let i=0;i<8;i++)await Promise.resolve();
  holdSpeed=false;tick(6);mib=31;await run('sample');
  const recentValue=storage.get(STORE);
@@ -593,7 +612,9 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  ok(panel.title==='内存 31.0 MiB' && !panel.content.includes('/s') && panel.content.includes('较新的后台采样'),'Newer same-session sample supersedes old live result');
  ok(storage.get(STORE)===recentValue,'Superseded panel cannot write');
  status=403;tick();await run('sample');
- const fault=await run('panel',{button:true,speed:'tap'});
+ const memoryFault=await run('panel',{button:true,speed:'tap'});
+ ok(memoryFault.title.startsWith('历史内存') && !/网速|流量|本次峰值|近30分钟|MB\/s/.test(memoryFault.content),'A failed refresh never presents cached values as live or adds network information');
+ const fault=await run('panel',{button:true,speed:'tap',view:'detail'});
  ok(fault.title.startsWith('历史内存') && fault['icon-color']==='#E5484D' && fault.content.includes('历史流量'),'Read failures label cached values');
  ok(fault.content.match(/密钥或权限异常/g)?.length===1 && fault.content.includes('实时 ↓'),'Identical failures appear once and rates are labelled');
  status=200;tick();await run('sample');
@@ -605,5 +626,5 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  ok(!expiring.content.includes('240/240'),'Partial age pruning applies to archived records');
  ok(!logs.some(line=>line.includes('test-key')),'No API key in runtime logs');
  }
- console.log('Surge Monitor v5.0.0: '+checks+' assertions passed');
+ console.log('Surge Monitor v5.0.1: '+checks+' assertions passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
