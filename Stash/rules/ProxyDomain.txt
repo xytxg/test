@@ -1,7 +1,7 @@
 # ProxyDomain.txt - Stash compatible rules
 # Extracted from original Proxy.list; domain/IP optimized; other rules preserved.
 # Upstream: https://github.com/Rabbit-Spec/Surge/tree/Master/Rules
-# Snapshot generated 2026-12-10; re-generate after upstream updates.
+# Snapshot generated 2026-12-12; re-generate after upstream updates.
 +.snbforums.com
 +.asuswrt-merlin.net
 +.caldigit.com
@@ -5518,6 +5518,7 @@ zftksc.launches.appsflyersdk.com
 +.buycheapbeatsdreuk.com
 +.buydrdrebeatbox.com
 +.buyfast-paysmart.net
++.buygpt.pro
 +.buyingfacebooklikes.com
 +.buyitnow.com
 +.buyitnow.net

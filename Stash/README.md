@@ -34,7 +34,7 @@ Stash 支持在覆写文件中合并 `proxy-providers` 字典，地区测速组�
 
 ## 注意事项
 
-本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-11。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
+本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-12。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
 
 原作者：Rabbit-Spec；本转换版本仅作兼容性适配，规则来源与版权归原作者所有。
 
@@ -273,3 +273,10 @@ Proxy 新增 bybit.eu、bybit.kz、bybit.org、ffbbbdc6d3c353211fe2ba39c9f744cd.
 跟进上游 `0e6432caa9ca548ce3f22bb07313410ed52a8ee4`（17:54）：AIGC 新增 qwen.ai、qwenlm.ai 两条 DOMAIN-SUFFIX，classical/text 快照共 429 条，继续优先于 Proxy 匹配。China 新增 dishang.com、lakecn.com 两条域名后缀、移除 72 条后缀，domain/text 快照共 108743 条；1 条 DOMAIN-KEYWORD,sleep.pokemon 不变，全部 108744 条源规则按原顺序完整覆盖。ChinaCIDR 新增 44 条、移除 22 条 IPv4/IPv6 网段，ipcidr/text 快照共 5448 条；按上游逐条保留网段收窄、扩展和删除语义。其余 22 个规则文件仅更新时间戳，主配置及其他五个快照不重写。
 
 已核对同一提交的 18 个完整规则源（含 LAN）、8 个快照的逐条语义覆盖及域名/IP/classical 语法，通过 YAML 重复键与结构、21 个策略组引用及循环、20 个 provider、31 条规则的目标与优先级及唯一 MATCH 兜底静态检查；21 个公开资源 URL 可访问且与固定提交内容一致，修改文件另在切换 main 前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入链接及私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
+
+
+### 2026-12-12 Proxy / China / ChinaCIDR 规则同步
+
+跟进上游 `1669ded3165ae147f67cf913315e637a0ef7c1df`（18:20）：Proxy 新增 DOMAIN-SUFFIX,buygpt.pro，转换为 +.buygpt.pro，domain/text 快照共 27309 条；14 条 IP 和 1 条 classical 规则不变，完整覆盖 27324 条源规则。China 新增 bjybzjx.com、blueyeeeee.xyz、sztbkj.com 三条后缀、移除 54 条后缀，domain/text 共 108692 条，另保留 1 条 DOMAIN-KEYWORD,sleep.pokemon，完整覆盖 108693 条源规则。ChinaCIDR 新增 10 条、移除 3 条网段，ipcidr/text 共 5455 条；保留 103.79.228.0/23 收窄为 103.79.229.0/24、203.107.70.0/24 扩展为 /23，以及 240a:a020::/29 拆分收窄的语义。其余 22 个规则文件仅更新时间戳，主配置和其余五个快照不重写。
+
+全部源文件固定在同一上游提交，19 个源文件和 12 个目标文件的 Git blob SHA 已核对。通过 18 个完整规则源语法、8 个快照逐条语义覆盖、YAML 结构及重复键、21 个策略组引用及循环、20 个 provider、31 条路由规则的目标、优先级与唯一 MATCH 兜底静态检查。21 个公开资源 URL 可访问并与固定提交内容一致；修改文件发布前另按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入 URL 和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
