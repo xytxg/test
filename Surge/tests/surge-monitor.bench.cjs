@@ -50,9 +50,10 @@ async function runtime(file){
   assert.match(passive('detail'),/240\/240/);
   const glance=passive('glance');
   if(file==='surge-monitor-v'+version+'.js'){
-    assert.match(glance,/本次峰值 27\.0 MiB/);
+    assert.match(glance,/峰值 27\.0 MiB/);
     assert.match(glance,/运行 .* · 流量 3\.20 GB$/);
     assert.doesNotMatch(glance,/网速|MB\/s/);
+    assert.equal(glance.split('\n').length,2);
   }
   const rows=glance.split('\n').length;
   assert.equal(writes,1);
