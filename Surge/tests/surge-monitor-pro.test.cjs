@@ -1,12 +1,17 @@
-/* Surge Monitor Pro v4.6.0 simulated runtime tests (no dependencies).
+/* Surge Monitor v5.0.0 simulated runtime tests (no dependencies).
  * node Surge/tests/surge-monitor-pro.test.cjs */
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const filename=path.resolve(__dirname,'../scripts/surge-monitor-pro-v4.6.0.js');
+const moduleText=fs.readFileSync(path.resolve(__dirname,'../Surge-Monitor-Pro.sgmodule'),'utf8');
+const version=moduleText.match(/^#!version=(.+)$/m)[1];
+const scriptFile='surge-monitor-v'+version+'.js';
+const filename=path.resolve(__dirname,'../scripts',scriptFile);
 const source=fs.readFileSync(filename,'utf8');
 const entry=new vm.Script(source,{filename});
-const STORE='xy_surge_monitor_pro_v3', storage=new Map(), logs=[];
+const STORE='surge_monitor_v4', LEGACY='xy_surge_monitor_pro_v3';
+const storage=new Map(), logs=[], readKeys=[];
+let readError=false, rejectWrite=false, parses=0;
 let now=1795592400000, boot=now-600000, mib=30, dns=140, active=18;
 let build='4500',ver='6.12.0',os='iOS',status=200,bad=false,failOnce=false;
 let bans=null;
@@ -22,7 +27,25 @@ class FakeDate extends Date{
  static now(){return now;}
 }
 const ok=(yes,label)=>{assert.ok(yes,label);checks++;};
-const saved=()=>JSON.parse(storage.get(STORE)||'null');
+// Independently decode the stored rows for assertions, including samples
+// that have fallen out of the six most recent points.
+function saved(){
+ const data=JSON.parse(storage.get(STORE)||'null');
+ if(!data?.history)return data;
+ const values=JSON.parse(data.history), old=[];
+ assert.equal(values.length%5,0);
+ for(let i=0;i<values.length;i+=5){
+  const [t,v,active,dns,bans]=values.slice(i,i+5);
+  const row={t,v};
+  if(active!=null)row.active=active;
+  if(dns!=null)row.dns=dns;
+  if(bans!=null)row.bans=bans;
+  old.push(row);
+ }
+ data.samples=old.concat(data.samples);
+ delete data.history;
+ return data;
+}
 function metrics(){
  return [...(interfaceFirst?interfaces:[]),'surge_memory_bytes '+Math.round(mib*1048576),
   ...(omitUptime?[]:['surge_uptime_seconds '+Math.max(0,Math.floor((now-boot)/1000))]),
@@ -32,19 +55,23 @@ function metrics(){
   ...(bans===null?[]:['surge_active_bans '+bans]),...(interfaceFirst?[]:interfaces)].join('\n');
 }
 function run(mode='panel',{button=false,view='glance',key='test-key',tap='refresh',
-eventName='profile-reloaded',lang='zh',speed='off',diagnostics=false,traffic='on'}={}){
+eventName='profile-reloaded',lang='zh',speed='off',diagnostics=false,traffic='on',warn=45,growth=10}={}){
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(new Error('Missing $done '+mode)),3000);
   let finished=false;
   const finish=v=>{if(finished)return;finished=true;clearTimeout(timer);resolve(v);};
   const context={
    Date:FakeDate,Promise,setTimeout:(f,ms)=>{if(holdRetry&&ms===650){pendingRetry=f;return 0;}return setTimeout(f,shortDeadline&&ms===4500?20:ms);},clearTimeout,console:{log:x=>logs.push(String(x))},
+   JSON:{parse:v=>{parses++;return JSON.parse(v);},stringify:JSON.stringify},
    $trigger:button?'button':'auto-interval',
    $argument:'mode='+mode+'&lang='+lang+'&view='+view+'&api_key='+key+'&tap='+tap+
-     '&api_port=6171&warn_mib=45&growth_mib=10&speed='+speed+'&diagnostics='+diagnostics+'&traffic='+traffic,
+     '&api_port=6171&warn_mib='+warn+'&growth_mib='+growth+'&speed='+speed+'&diagnostics='+diagnostics+'&traffic='+traffic,
    $event:{name:eventName},
    $environment:{system:os,'surge-version':ver,'surge-build':build},
-   $persistentStore:{read:k=>storage.get(k)||null,write:(v,k)=>{writes++;storage.set(k,v);return true;}},
+   $persistentStore:{
+    read:k=>{readKeys.push(k);if(readError)throw Error('Read failed');return storage.get(k)??null;},
+    write:(v,k)=>{writes++;if(rejectWrite)return false;storage.set(k,v);return true;}
+   },
    $httpAPI:(method,url,body,cb)=>{
     if(url==='/v1/traffic'){const value={startTime:boot/1000};if(holdEpochRead){pendingEpoch=()=>cb({startTime:boot/1000});}else if(holdEpoch){pendingEpoch=()=>cb(value);}else cb(value);}
     else if(url==='/v1/metrics'){requests++;cb(bad?{error:'unavailable'}:metrics());}
@@ -80,7 +107,7 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  const count0=requests;
  panel=await run();
  ok(requests===count0,'Auto panel uses cached data');
- ok(panel.content.split('\n').length<=6,'Compact native layout');
+ ok(panel.content.split('\n').length<=3,'Compact native layout');
  const previousStorage=storage.get(STORE);
  mib=31.5;panel=await run('panel',{button:true});
  ok(panel.title.includes('实时内存'),'Button reads live memory');
@@ -93,7 +120,8 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  for(let i=0;i<5;i++){tick(6,2.6);await run('sample');}
  panel=await run();
  ok(panel.content.includes('内存持续上涨'),'Sustained growth warning');
- ok(panel.content.includes('24h峰'),'Peak displayed');
+ ok((await run('panel',{view:'compact'})).content.includes('24h峰'),'Peak displayed in overview');
+ ok(!panel.content.includes('24h峰'),'Glance retains growth alerts without full day statistics');
  ok(panel['icon-color']==='#FF9500','Growth warning color');
  const reloadBefore=saved().reloadCount;
  await run('reloaded',{eventName:'manually'});
@@ -146,7 +174,7 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  status=200;
  tick(6,0);mib=25;await run('sample');
  tick(1,3);const original=storage.get(STORE);
- panel=await run('panel',{button:true});
+ panel=await run('panel',{button:true,view:'compact'});
  ok(panel.title==='实时内存 28.0 MiB','Live headline reflects fresh value');
  ok(panel.content.includes('较上次  ↑ 3.0 MiB'),'Live trend uses fresh endpoint');
  ok(storage.get(STORE)===original,'Live trend leaves history intact');
@@ -209,7 +237,8 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  const langState=storage.get(STORE), langRequests=requests;
  const english=await run('panel',{lang:'en'});
  ok(english.title==='Memory 26.0 MiB','English title');
- ok(english.content.includes('Requests ') && english.content.includes('Up '),'English panel labels');
+ ok(english.content.includes('Up ') && !english.content.includes('Requests '),'English glance labels');
+ ok((await run('panel',{view:'compact',lang:'en'})).content.includes('Requests '),'English compact retains request count');
  ok(!/[\u3400-\u9fff]/.test(english.title+english.content),'English default view fully localized');
  ok(storage.get(STORE)===langState && requests===langRequests,'Language change no write or request');
  const englishDetail=await run('panel',{lang:'en',view:'detail'});
@@ -293,7 +322,7 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  panel=await run();
  ok(panel.content.includes('本次流量 3.50 GB\n↓ 3.00 GB · ↑ 500.00 MB'),'Cached session usage displayed');
  ok(requests===q0+1,'No extra automatic API requests');
- ok(panel.content.split('\n').length<=6,'Glance remains compact with traffic');
+ ok(panel.content.split('\n').length<=3,'Glance remains compact with traffic');
  const trafficState=storage.get(STORE);
  interfaces=[...iface('Wi-Fi',3000000000,400000000),...iface('Cellular',1000000000,200000000)];
  panel=await run('panel',{button:true,view:'detail'});
@@ -337,8 +366,11 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  const layoutState=storage.get(STORE), layoutCalls=requests;
  panel=await run();
  ok(panel.content.startsWith('本次流量 3.20 GB\n↓ 3.00 GB · ↑ 200.00 MB'),'Short native traffic rows take priority');
- ok(panel.content.indexOf('本次流量')<panel.content.indexOf('请求'),'Network overview before supporting metrics');
- ok(panel.content.split('\n').length<=6,'Normal glance fits six rows');
+ const overview=await run('panel',{view:'compact'});
+ ok(overview.content.includes('请求') && overview.content.indexOf('本次流量')<overview.content.indexOf('请求'),'Network overview before supporting metrics');
+ ok(panel.content.split('\n').length===3,'Normal glance fits three rows');
+ ok(!/请求|DNS|1h均|24h峰|趋势/.test(panel.content),'Glance avoids secondary metrics');
+ ok(panel.icon==='waveform.path.ecg' && panel['icon-color']==='#0D9488','Healthy icon');
  ok(storage.get(STORE)===layoutState&&requests===layoutCalls,'Layout adds no data access');
  const enLayout=await run('panel',{lang:'en'});
  ok(enLayout.content.startsWith('Session traffic 3.20 GB\n↓ 3.00 GB · ↑ 200.00 MB'),'English follows same layout');
@@ -470,5 +502,108 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  await run();await run('panel',{view:'detail',lang:'en'});
  ok(requests===passiveBefore&&writes===writeBefore,'Passive panel remains read-only and offline');
  }
- console.log('Surge Monitor Pro v4.6.0: '+checks+' assertions passed');
+ {
+ // The installed module, all four entry points and the runtime must agree.
+ ok(/^#!name=Surge Monitor$/m.test(moduleText) && !/\bXY_/i.test(moduleText),'Simple module and entry names');
+ ok(source.includes("const VERSION = '"+version+"'") && !source.includes('Surge Monitor Pro'),'Runtime uses module name and version');
+ const scripts=moduleText.split('[Script]')[1].trim().split('\n');
+ const ids=scripts.map(line=>line.split(' = ')[0]);
+ const panelLine=moduleText.split('[Panel]')[1].trim().split('\n')[0];
+ const expected='https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/'+scriptFile;
+ ok(scripts.length===4 && new Set(ids).size===4 && scripts.every(line=>line.includes('script-path='+expected+',script-update-interval=-1,')),'Four immutable script URLs');
+ ok(ids.every(id=>id.startsWith('SurgeMonitor')) && panelLine.startsWith(ids[0]+' = ') && panelLine.includes('script-name='+ids[0]+',update-interval=60'),'Panel bound to generic script');
+ ok(scripts[0].includes('type=generic,') && scripts[1].includes('type=cron,cronexp="*/6 * * * *",wake-system={{{wake}}}'),'Cadence and configurable wake preserved');
+ ok(scripts[2].includes('event-name=engine-started') && scripts[3].includes('event-name=profile-reloaded'),'Event triggers preserved');
+ const declared=moduleText.match(/^#!arguments=(.+)$/m)[1].split(',').map(s=>s.split(':')[0]);
+ const used=new Set(Array.from(moduleText.matchAll(/\{\{\{(\w+)\}\}\}/g),m=>m[1]));
+ ok(declared.length===used.size && declared.every(k=>used.has(k)),'All parameter names and placeholders agree');
+ }
+
+ {
+ // A full v4.6 installation with two runs, a cumulative balance and sparse rows.
+ tick(6);boot=now-2*86400000;mib=28;dns=100;active=12;bans=0;status=200;
+ interfaces=iface('Wi-Fi',3000000000,200000000);
+ const points=Array.from({length:240},(_,i)=>({
+   t:now-(239-i)*360000, v:i===0?83:i===5?41:i===239?28:27.25,
+   ...(i%2?{active:i%7}:{}),...(i%3?{dns:0}:{}),...(i%5?{bans:0}:{})
+ }));
+ const ledger={epoch:boot,down:3000000000,up:200000000,closedDown:6000000000,closedUp:100000000};
+ const legacyValue=JSON.stringify({
+   schema:3,epoch:boot,runs:[{from:points[0].t,__version:ver,__build:'4499',__system:os},
+     {from:points[3].t,__version:ver,__build:build,__system:os}],
+   samples:points,lastSuccess:now,lastAttempt:now,high:41,low:27.25,reloadCount:7,
+   trafficSnapshot:{t:now,down:ledger.down,up:ledger.up},trafficLedger:ledger
+ });
+ storage.clear();storage.set(LEGACY,legacyValue);
+ const startWrites=writes, startRequests=requests;
+ const oldPanel=await run(), oldDetail=await run('panel',{view:'detail'});
+ ok(oldPanel.content.startsWith('本次流量 3.20 GB') && oldDetail.content.includes('已记录累计 9.30 GB'),'Upgrade can preview stored totals before first sample');
+ ok(writes===startWrites && requests===startRequests && !storage.has(STORE),'No migration or requests from passive reads');
+ ok(oldDetail.content.includes('24h峰 41.0') && oldDetail.content.includes('上个 Build 4499'),'Historical peaks isolated from earlier run');
+ await run('panel',{button:true});
+ ok(!storage.has(STORE) && storage.get(LEGACY)===legacyValue,'Manual preview also leaves old storage untouched');
+ tick(6);rejectWrite=true;await run('sample');rejectWrite=false;
+ ok(!storage.has(STORE) && storage.get(LEGACY)===legacyValue,'Failed write preserves legacy cache');
+ const migrationWrites=writes;
+ await run('sample');
+ const encoded=storage.get(STORE), packed=JSON.parse(encoded), decoded=saved();
+ ok(writes===migrationWrites+1 && storage.get(LEGACY)===legacyValue && packed.schema===4,'One new-key write, rollback state intact');
+ ok(packed.samples.length===6 && JSON.parse(packed.history).length===234*5,'Archive split preserves six recent samples');
+ ok(JSON.stringify(decoded.samples.slice(0,-1))===JSON.stringify(points.slice(1)),'All retained timestamps, memory, missing fields and zeros survive migration');
+ ok(decoded.reloadCount===7 && decoded.trafficLedger.closedDown===ledger.closedDown && decoded.trafficLedger.closedUp===ledger.closedUp,'Counters and ledger preserved');
+ ok(Buffer.byteLength(encoded)<Buffer.byteLength(legacyValue),'Full migrated record uses fewer bytes');
+ const readsBefore=readKeys.length, parsesBefore=parses, r0=requests, w0=writes;
+ panel=await run();
+ ok(readKeys.length===readsBefore+1 && readKeys.at(-1)===STORE && parses===parsesBefore+1,'Glance uses one read and skips archive decode');
+ ok(requests===r0 && writes===w0 && panel.content.split('\n').length===3,'Full cache stays three lines and read-only');
+ const overview=await run('panel',{view:'compact'});
+ ok(parses===parsesBefore+3 && overview.content.includes('24h峰 41.0') && overview.content.includes('重载 7 次'),'Compact decodes older values for peak and retains reload count');
+ const full=await run('panel',{view:'detail'});
+ ok(full.content.includes('有效样本 240/240') && full.content.includes('已记录累计 9.30 GB') && full.content.includes('上个 Build 4499'),'Details include full sample count and historical build');
+ storage.set(LEGACY,'bad data');
+ ok((await run()).content===panel.content,'New cache wins without a legacy lookup');
+ readError=true;await run('sample');readError=false;
+ ok(writes===w0 && storage.get(STORE)===encoded,'Storage access failure never resets saved state');
+ storage.set(STORE,JSON.stringify({...packed,history:'not-json'}));
+ ok((await run()).title===panel.title && (await run('panel',{view:'detail'})).content.includes('有效样本 6/240'),'Broken older rows do not hide valid recent readings');
+ storage.set(STORE,JSON.stringify({...packed,trafficSnapshot:{...packed.trafficSnapshot,t:now-1}}));
+ ok(!(await run()).content.includes('本次流量'),'Mismatched memory and traffic snapshots never displayed together');
+ storage.set(STORE,encoded);
+ speedData={in:12800000,out:2400000};
+ const live=await run('panel',{button:true,speed:'tap'});
+ ok(live.content.split('\n').length===3 && live.content.includes('↓ 12.8 MB/s · ↑ 2.40 MB/s') && !live.content.includes('↓ 3.00 GB'),'Live rates reuse the direction row');
+ ok((await run()).content===panel.content && storage.get(STORE)===encoded,'Next automatic read restores byte counts');
+ const wider=await run('panel',{button:true,speed:'tap',view:'compact'});
+ ok(wider.content.includes('↓ 3.00 GB') && wider.content.includes('12.8 MB/s'),'Compact can show both directions and rates');
+ const idleTraffic=await run('panel',{traffic:'off'});
+ ok(!idleTraffic.content.includes('GB') && idleTraffic.content.includes('运行 '),'Traffic toggle keeps uptime');
+ speedData={in:999999,out:999.9};
+ const rounded=await run('panel',{button:true,speed:'tap'});
+ ok(rounded.content.includes('↓ 1.00 MB/s · ↑ 1.00 KB/s'),'Rounding carries over both rate unit boundaries');
+ const warning=await run('panel',{warn:25});
+ ok(warning.content.startsWith('内存达到预警线 25 MiB') && warning.icon==='exclamationmark.triangle.fill','Custom threshold is applied to cached values');
+
+ // A late optional response cannot overwrite a newer observation in the same run.
+ holdSpeed=true;pendingSpeed=null;
+ const delayed=run('panel',{button:true,speed:'tap'});
+ for(let i=0;i<8;i++)await Promise.resolve();
+ holdSpeed=false;tick(6);mib=31;await run('sample');
+ const recentValue=storage.get(STORE);
+ pendingSpeed();panel=await delayed;
+ ok(panel.title==='内存 31.0 MiB' && !panel.content.includes('/s') && panel.content.includes('较新的后台采样'),'Newer same-session sample supersedes old live result');
+ ok(storage.get(STORE)===recentValue,'Superseded panel cannot write');
+ status=403;tick();await run('sample');
+ const fault=await run('panel',{button:true,speed:'tap'});
+ ok(fault.title.startsWith('历史内存') && fault['icon-color']==='#E5484D' && fault.content.includes('历史流量'),'Read failures label cached values');
+ ok(fault.content.match(/密钥或权限异常/g)?.length===1 && fault.content.includes('实时 ↓'),'Identical failures appear once and rates are labelled');
+ status=200;tick();await run('sample');
+ const afterRecovery=await run();
+ ok(afterRecovery.content.includes('采样已恢复') && afterRecovery['icon-color']==='#0D9488','Recovery restores healthy state');
+ tick(19);const stalePanel=await run();
+ ok(stalePanel.icon==='clock' && stalePanel.content.includes('当时运行') && stalePanel.content.includes('采样已过期'),'Expired uptime stops at the last known sample');
+ const expiring=await run('panel',{view:'detail'});
+ ok(!expiring.content.includes('240/240'),'Partial age pruning applies to archived records');
+ ok(!logs.some(line=>line.includes('test-key')),'No API key in runtime logs');
+ }
+ console.log('Surge Monitor v5.0.0: '+checks+' assertions passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,19 +1,15 @@
-#!name=Surge Monitor Pro
-#!version=4.6.0
-#!desc=轻量监控 · 内存 / 流量 / 实时网速 / 运行状态 · 低开销缓存与采样保护 · 中文与 English。
+#!name=Surge Monitor
+#!version=5.0.0
+#!desc=查看引擎内存、本次流量和运行时长。点刷新查看实时网速。
 #!category=Panels
 #!arguments=api_key,api_port:6171,wake:true,tap:refresh,warn_mib:45,growth_mib:10,view:glance,lang:zh,speed:tap,diagnostics:false,traffic:on
-#!arguments-desc=api_key：本机 HTTP API 密钥；api_port：端口默认6171；wake：尝试唤醒后台采样，默认true；tap：refresh实时只读，reload手动重载配置；warn_mib：内存阈值默认45；growth_mib：约30分钟增长阈值默认10；view：glance极简默认、compact概要或detail详细；lang：zh中文默认、en English；speed：tap点击刷新时读取网速（默认）、off关闭；diagnostics：true在详细模式手动读取设备诊断设置，默认false；traffic：on显示本次运行与详细模式已记录累计流量（默认）、off关闭。
+#!arguments-desc=view 可选 glance 简洁、compact 概要、detail 详细。lang 可选 zh 或 en。api_key 和 api_port 填本机 HTTP API 密钥和端口。wake 控制后台唤醒。tap 默认 refresh，改为 reload 后点击会重载配置。warn_mib 和 growth_mib 分别设置内存、约 30 分钟增量阈值。speed 和 traffic 可设为 off。diagnostics 开启后仅在详细视图手动刷新时读取诊断设置。
 
 [Panel]
-XY_Surge_Monitor = title="Surge 内存",content="等待首次自动采样",icon="gauge.medium",icon-color="#0A84FF",script-name=XY_Surge_Monitor,update-interval=60
+SurgeMonitor = title="Surge Monitor",content="等待首次自动采样",icon="clock",icon-color="#8E8E93",script-name=SurgeMonitor,update-interval=60
 
 [Script]
-# Panel: cached by default, live on refresh. Only tap=reload requests a profile reload.
-XY_Surge_Monitor = type=generic,engine=webview,timeout=10,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-pro-v4.6.0.js,script-update-interval=-1,argument=mode=panel&traffic={{{traffic}}}&speed={{{speed}}}&diagnostics={{{diagnostics}}}&lang={{{lang}}}&view={{{view}}}&tap={{{tap}}}&warn_mib={{{warn_mib}}}&growth_mib={{{growth_mib}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
-# Cron: 6-minute schedule, 10 executions/hour (Surge warns when >10/hour).
-XY_Surge_Sampler = type=cron,cronexp="*/6 * * * *",wake-system={{{wake}}},engine=webview,timeout=15,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-pro-v4.6.0.js,script-update-interval=-1,argument=mode=sample&traffic={{{traffic}}}&lang={{{lang}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
-# Record an initial point at engine startup.
-XY_Surge_OnStart = type=event,event-name=engine-started,engine=webview,timeout=15,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-pro-v4.6.0.js,script-update-interval=-1,argument=mode=start&traffic={{{traffic}}}&lang={{{lang}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
-# Listen for actual Surge profile reload events, not just panel button clicks.
-XY_Surge_OnReload = type=event,event-name=profile-reloaded,engine=webview,timeout=10,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-pro-v4.6.0.js,script-update-interval=-1,argument=mode=reloaded&lang={{{lang}}}
+SurgeMonitor = type=generic,engine=webview,timeout=10,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.0.0.js,script-update-interval=-1,argument=mode=panel&traffic={{{traffic}}}&speed={{{speed}}}&diagnostics={{{diagnostics}}}&lang={{{lang}}}&view={{{view}}}&tap={{{tap}}}&warn_mib={{{warn_mib}}}&growth_mib={{{growth_mib}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
+SurgeMonitorSample = type=cron,cronexp="*/6 * * * *",wake-system={{{wake}}},engine=webview,timeout=15,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.0.0.js,script-update-interval=-1,argument=mode=sample&traffic={{{traffic}}}&lang={{{lang}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
+SurgeMonitorStart = type=event,event-name=engine-started,engine=webview,timeout=15,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.0.0.js,script-update-interval=-1,argument=mode=start&traffic={{{traffic}}}&lang={{{lang}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
+SurgeMonitorReload = type=event,event-name=profile-reloaded,engine=webview,timeout=10,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.0.0.js,script-update-interval=-1,argument=mode=reloaded&lang={{{lang}}}
