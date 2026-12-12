@@ -1,15 +1,15 @@
 #!name=Surge Monitor
-#!version=5.0.1
-#!desc=监控 Surge 引擎内存、变化趋势和峰值。点刷新查看实时内存。
+#!version=5.0.2
+#!desc=查看 Surge 引擎内存、变化趋势和峰值，底部显示运行时长和本次流量。
 #!category=Panels
 #!arguments=api_key,api_port:6171,wake:true,tap:refresh,warn_mib:45,growth_mib:10,view:glance,lang:zh,speed:tap,diagnostics:false,traffic:on
-#!arguments-desc=view 可选 glance 简洁、compact 概要、detail 详细。lang 可选 zh 或 en。api_key 和 api_port 填本机 HTTP API 密钥和端口。wake 控制后台唤醒。tap 默认 refresh，改为 reload 后点击会重载配置。warn_mib 和 growth_mib 分别设置内存、约 30 分钟增量阈值。流量和网速仅在详细视图显示，可分别用 traffic 和 speed 关闭。diagnostics 开启后仅在详细视图手动刷新时读取诊断设置。
+#!arguments-desc=view 可选 glance 简洁、compact 概要、detail 详细。lang 可选 zh 或 en。api_key 和 api_port 填本机 HTTP API 密钥和端口。wake 控制后台唤醒。tap 默认 refresh，改为 reload 后点击会重载配置。warn_mib 和 growth_mib 分别设置内存、约 30 分钟增量阈值。traffic 控制本次流量，speed 仅在详细视图点刷新时读取网速，均可设为 off。diagnostics 开启后仅在详细视图手动刷新时读取诊断设置。
 
 [Panel]
 SurgeMonitor = title="Surge 内存",content="等待首次自动采样",icon="clock",icon-color="#8E8E93",script-name=SurgeMonitor,update-interval=60
 
 [Script]
-SurgeMonitor = type=generic,engine=webview,timeout=10,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.0.1.js,script-update-interval=-1,argument=mode=panel&traffic={{{traffic}}}&speed={{{speed}}}&diagnostics={{{diagnostics}}}&lang={{{lang}}}&view={{{view}}}&tap={{{tap}}}&warn_mib={{{warn_mib}}}&growth_mib={{{growth_mib}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
-SurgeMonitorSample = type=cron,cronexp="*/6 * * * *",wake-system={{{wake}}},engine=webview,timeout=15,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.0.1.js,script-update-interval=-1,argument=mode=sample&traffic={{{traffic}}}&lang={{{lang}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
-SurgeMonitorStart = type=event,event-name=engine-started,engine=webview,timeout=15,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.0.1.js,script-update-interval=-1,argument=mode=start&traffic={{{traffic}}}&lang={{{lang}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
-SurgeMonitorReload = type=event,event-name=profile-reloaded,engine=webview,timeout=10,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.0.1.js,script-update-interval=-1,argument=mode=reloaded&lang={{{lang}}}
+SurgeMonitor = type=generic,engine=webview,timeout=10,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.0.2.js,script-update-interval=-1,argument=mode=panel&traffic={{{traffic}}}&speed={{{speed}}}&diagnostics={{{diagnostics}}}&lang={{{lang}}}&view={{{view}}}&tap={{{tap}}}&warn_mib={{{warn_mib}}}&growth_mib={{{growth_mib}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
+SurgeMonitorSample = type=cron,cronexp="*/6 * * * *",wake-system={{{wake}}},engine=webview,timeout=15,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.0.2.js,script-update-interval=-1,argument=mode=sample&traffic={{{traffic}}}&lang={{{lang}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
+SurgeMonitorStart = type=event,event-name=engine-started,engine=webview,timeout=15,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.0.2.js,script-update-interval=-1,argument=mode=start&traffic={{{traffic}}}&lang={{{lang}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
+SurgeMonitorReload = type=event,event-name=profile-reloaded,engine=webview,timeout=10,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.0.2.js,script-update-interval=-1,argument=mode=reloaded&lang={{{lang}}}

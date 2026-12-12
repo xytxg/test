@@ -51,7 +51,8 @@ async function runtime(file){
   const glance=passive('glance');
   if(file==='surge-monitor-v'+version+'.js'){
     assert.match(glance,/本次峰值 27\.0 MiB/);
-    assert.doesNotMatch(glance,/流量|网速/);
+    assert.match(glance,/运行 .* · 流量 3\.20 GB$/);
+    assert.doesNotMatch(glance,/网速|MB\/s/);
   }
   const rows=glance.split('\n').length;
   assert.equal(writes,1);
