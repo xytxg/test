@@ -34,7 +34,7 @@ Stash 支持在覆写文件中合并 `proxy-providers` 字典，地区测速组�
 
 ## 注意事项
 
-本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-12。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
+本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-13。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
 
 原作者：Rabbit-Spec；本转换版本仅作兼容性适配，规则来源与版权归原作者所有。
 
@@ -278,5 +278,12 @@ Proxy 新增 bybit.eu、bybit.kz、bybit.org、ffbbbdc6d3c353211fe2ba39c9f744cd.
 ### 2026-12-12 Proxy / China / ChinaCIDR 规则同步
 
 跟进上游 `1669ded3165ae147f67cf913315e637a0ef7c1df`（18:20）：Proxy 新增 DOMAIN-SUFFIX,buygpt.pro，转换为 +.buygpt.pro，domain/text 快照共 27309 条；14 条 IP 和 1 条 classical 规则不变，完整覆盖 27324 条源规则。China 新增 bjybzjx.com、blueyeeeee.xyz、sztbkj.com 三条后缀、移除 54 条后缀，domain/text 共 108692 条，另保留 1 条 DOMAIN-KEYWORD,sleep.pokemon，完整覆盖 108693 条源规则。ChinaCIDR 新增 10 条、移除 3 条网段，ipcidr/text 共 5455 条；保留 103.79.228.0/23 收窄为 103.79.229.0/24、203.107.70.0/24 扩展为 /23，以及 240a:a020::/29 拆分收窄的语义。其余 22 个规则文件仅更新时间戳，主配置和其余五个快照不重写。
+
+全部源文件固定在同一上游提交，19 个源文件和 12 个目标文件的 Git blob SHA 已核对。通过 18 个完整规则源语法、8 个快照逐条语义覆盖、YAML 结构及重复键、21 个策略组引用及循环、20 个 provider、31 条路由规则的目标、优先级与唯一 MATCH 兜底静态检查。21 个公开资源 URL 可访问并与固定提交内容一致；修改文件发布前另按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入 URL 和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
+
+
+### 2026-12-13 AIGC / Proxy / China 规则同步
+
+跟进上游 `cdfc47c959c6c28a0c8fa213b38d9d539cc9dbaf`（16:15）：AIGC 和 Proxy 同步新增六条精确域名 aicode.clients.google.com、aicode.clients6.google.com、alkalicore-pa.clients.google.com、alkalimakersuite-pa.clients.google.com、antigravity.static.usercontent.goog、webchannel-alkalimakersuite-pa.clients.google.com，以及一条 qwen.com 后缀。AIGC classical/text 共 436 条，继续优先于 Proxy 匹配；Proxy domain/text 共 27316 条，六条精确域名不扩展为后缀，qwen.com 转为 +.qwen.com，另保留 14 条 IP 和 1 条 classical 规则，完整覆盖 27331 条源规则。China 新增 z8api.com 后缀、移除 37 条后缀，domain/text 共 108656 条，另保留 DOMAIN-KEYWORD,sleep.pokemon，完整覆盖 108657 条源规则。其余 22 个规则文件仅更新时间戳，主配置和其余五个快照不重写。
 
 全部源文件固定在同一上游提交，19 个源文件和 12 个目标文件的 Git blob SHA 已核对。通过 18 个完整规则源语法、8 个快照逐条语义覆盖、YAML 结构及重复键、21 个策略组引用及循环、20 个 provider、31 条路由规则的目标、优先级与唯一 MATCH 兜底静态检查。21 个公开资源 URL 可访问并与固定提交内容一致；修改文件发布前另按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入 URL 和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。

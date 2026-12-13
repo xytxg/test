@@ -1,7 +1,7 @@
 # ProxyDomain.txt - Stash compatible rules
 # Extracted from original Proxy.list; domain/IP optimized; other rules preserved.
 # Upstream: https://github.com/Rabbit-Spec/Surge/tree/Master/Rules
-# Snapshot generated 2026-12-12; re-generate after upstream updates.
+# Snapshot generated 2026-12-13; re-generate after upstream updates.
 +.snbforums.com
 +.asuswrt-merlin.net
 +.caldigit.com
@@ -43,7 +43,11 @@ adobeereg.com
 afa7f374f51cc8991.awsglobalaccelerator.com
 agb9r0ad.qllfkl.com
 ai.google.dev
+aicode.clients.google.com
+aicode.clients6.google.com
+alkalicore-pa.clients.google.com
 alkalicore-pa.clients6.google.com
+alkalimakersuite-pa.clients.google.com
 alkalimakersuite-pa.clients6.google.com
 alt1-mtalk.google.com
 alt2-mtalk.google.com
@@ -59,6 +63,7 @@ angle.com.tw
 anime-rule34-world.b-cdn.net
 antigravity-pa.googleapis.com
 antigravity.googleapis.com
+antigravity.static.usercontent.goog
 aod-pod-uk-live.akamaized.net
 api-p.videomarket.jp
 api.viu.now.com
@@ -671,6 +676,7 @@ vscode.blob.core.windows.net
 vscode.search.windows.net
 vsmarketplacebadge.apphb.com
 wb-agora-hydra-file-storage-k1.s3.amazonaws.com
+webchannel-alkalimakersuite-pa.clients.google.com
 webchannel-alkalimakersuite-pa.clients6.google.com
 weblive-hamivideo.cdn.hinet.net
 weblivea-hamivideo.cdn.hinet.net
@@ -20065,6 +20071,7 @@ zftksc.launches.appsflyersdk.com
 +.qwant.fr
 +.qwant.it
 +.qwen.ai
++.qwen.com
 +.qwenlm.ai
 +.qysg.cc
 +.qysg7.buzz
