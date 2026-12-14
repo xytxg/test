@@ -1,0 +1,16 @@
+#!name=Surge Monitor · iOS
+#!version=5.2.0
+#!requirement=SYSTEM=='iOS'
+#!desc=内存走势、峰值和预警余量，运行时长与流量。点刷新查看报告及可识别的 Wi-Fi、蜂窝用量。
+#!category=Panels
+#!arguments=view:auto,tap:expand,traffic:on,chart:on,accent:teal,warn_mib:45,growth_mib:10,notify:off,quiet:off,adaptive:true,wake:true,lang:zh,speed:tap,diagnostics:false,api_key,api_port:6171
+#!arguments-desc=view 可选 auto、glance、report、compact、detail。tap 选 expand 展开一次、refresh 只刷新、reload 重载配置。traffic 选 on 本次、today 今日、total 累计、off 关闭。chart 设 off 隐藏曲线。accent 选 teal、blue、violet、graphite。warn_mib 为内存预警线，growth_mib 为约半小时增量。notify 选 off、memory 内存提醒、all 加采样故障。quiet 可填 23-7。wake 控制 iOS 后台唤醒。adaptive 开启后平稳时减少读取。api_key 和 api_port 填本机 HTTP API 参数。
+
+[Panel]
+SurgeMonitor = title="Surge 内存",content="等待首次自动采样",icon="clock",icon-color="#8E8E93",script-name=SurgeMonitor,update-interval=60
+
+[Script]
+SurgeMonitor = type=generic,engine=webview,timeout=10,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.2.0.js,script-update-interval=-1,argument=mode=panel&platform=ios&lang={{{lang}}}&view={{{view}}}&tap={{{tap}}}&chart={{{chart}}}&accent={{{accent}}}&speed={{{speed}}}&diagnostics={{{diagnostics}}}&traffic={{{traffic}}}&warn_mib={{{warn_mib}}}&growth_mib={{{growth_mib}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
+SurgeMonitorSample = type=cron,cronexp="*/6 * * * *",wake-system={{{wake}}},engine=webview,timeout=15,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.2.0.js,script-update-interval=-1,argument=mode=sample&platform=ios&lang={{{lang}}}&adaptive={{{adaptive}}}&notify={{{notify}}}&quiet={{{quiet}}}&traffic={{{traffic}}}&warn_mib={{{warn_mib}}}&growth_mib={{{growth_mib}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
+SurgeMonitorStart = type=event,event-name=engine-started,engine=webview,timeout=15,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.2.0.js,script-update-interval=-1,argument=mode=start&platform=ios&lang={{{lang}}}&notify={{{notify}}}&quiet={{{quiet}}}&traffic={{{traffic}}}&warn_mib={{{warn_mib}}}&growth_mib={{{growth_mib}}}&api_key={{{api_key}}}&api_port={{{api_port}}}
+SurgeMonitorReload = type=event,event-name=profile-reloaded,engine=webview,timeout=10,script-path=https://raw.githubusercontent.com/xytxg/test/main/Surge/scripts/surge-monitor-v5.2.0.js,script-update-interval=-1,argument=mode=reloaded&platform=ios&lang={{{lang}}}

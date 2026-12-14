@@ -73,7 +73,7 @@ async function runtime(file){
 }
 
 (async()=>{
-  const builds=await Promise.all(['surge-monitor-pro-v4.6.0.js','surge-monitor-v'+version+'.js'].map(runtime));
+  const builds=await Promise.all(['surge-monitor-v5.1.0.js','surge-monitor-v'+version+'.js'].map(runtime));
   console.log(process.version+' | 240 samples | median of 7 batches | microseconds per invocation');
   for(const build of builds)console.log(build.file,build.size+' bytes, '+build.rows+' glance rows');
   for(const mode of ['glance','compact','detail','sample']){

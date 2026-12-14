@@ -1,4 +1,4 @@
-/* Surge Monitor v5.1.0 simulated runtime tests (no dependencies).
+/* Surge Monitor v5.2.0 simulated runtime tests (no dependencies).
  * node Surge/tests/surge-monitor-pro.test.cjs */
 'use strict';
 const assert=require('node:assert/strict');
@@ -799,5 +799,5 @@ function tick(minutes=6,increase=0){now+=minutes*60000;mib+=increase;dns++;}
  ok(storage.get(STORE)===fresh && saved().high===33,'Old cron response does not roll back a tap');
  ok(!storage.get(STORE).includes('test-key') && !logs.join('').includes('test-key'),'Credentials stay out of both storage and logs');
  }
- console.log('Surge Monitor v5.1.0: '+checks+' assertions passed');
+ console.log('Surge Monitor v'+version+': '+checks+' assertions passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
