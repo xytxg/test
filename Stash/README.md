@@ -34,7 +34,7 @@ Stash 支持在覆写文件中合并 `proxy-providers` 字典，地区测速组�
 
 ## 注意事项
 
-本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-15。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
+本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-16。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
 
 原作者：Rabbit-Spec；本转换版本仅作兼容性适配，规则来源与版权归原作者所有。
 
@@ -299,5 +299,12 @@ Proxy 新增 bybit.eu、bybit.kz、bybit.org、ffbbbdc6d3c353211fe2ba39c9f744cd.
 ### 2026-12-15 Proxy / Game 规则同步
 
 跟进上游 `864567753e80abc6b15a4eba5e9006178e7d388e`（22:51）：Proxy 新增 alfabank.sale、t-static-wv.ru、tb.ru 三条后缀，转换为 +. 后缀语法，domain/text 快照共 27319 条；14 条 IP 和 1 条 classical 规则不变，完整覆盖 27334 条源规则。Game 新增 doom.com、elderscrolls.com、forza.net、minecraft-services.net、minecraftservices.com、xbox 六条后缀，共 168 条，现有 classical/text 远程 provider 可直接加载，保留 Microsoft 优先于 Game 的既有顺序。在 Stash 更新规则资源即可获取 Game 变化。其余 23 个规则文件仅更新时间戳；新增独立 Siri-LLM 模块未被 EN 配置引用，不启用或移植。主配置和其余七个快照不重写。
+
+全部源文件固定在同一上游提交，19 个源文件和 12 个目标文件的 Git blob SHA 已核对。通过 18 个完整规则源语法、8 个快照逐条语义覆盖、YAML 结构及重复键、21 个策略组引用及循环、20 个 provider、31 条路由规则的目标、优先级与唯一 MATCH 兜底静态检查。21 个公开资源 URL 可访问并与固定提交内容一致；修改文件发布前另按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入 URL 和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
+
+
+### 2026-12-16 AIGC / Proxy / China 规则同步
+
+跟进上游 `1ade624836392aafeaf02a11bee294b5eff9c0d3`（17:00）：AIGC 新增 DOMAIN-SUFFIX,undetectable.ai，classical/text 共 437 条，继续优先于 Proxy 匹配。Proxy 新增 timeweb.org、tw1.ru、tw1.su、twc1.net、undetectable.ai、webtm.ru、youtube-3rd-party.com 七条后缀，转换为 +. 后缀语法，domain/text 共 27326 条；14 条 IP 和 1 条 classical 规则不变，完整覆盖 27341 条源规则。China 新增 7 条、移除 51 条后缀，domain/text 共 108574 条，另保留 DOMAIN-KEYWORD,sleep.pokemon，完整覆盖 108575 条源规则。其余 22 个规则文件仅更新时间戳，主配置和其余五个快照不重写。
 
 全部源文件固定在同一上游提交，19 个源文件和 12 个目标文件的 Git blob SHA 已核对。通过 18 个完整规则源语法、8 个快照逐条语义覆盖、YAML 结构及重复键、21 个策略组引用及循环、20 个 provider、31 条路由规则的目标、优先级与唯一 MATCH 兜底静态检查。21 个公开资源 URL 可访问并与固定提交内容一致；修改文件发布前另按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入 URL 和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
