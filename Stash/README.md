@@ -34,7 +34,7 @@ Stash 支持在覆写文件中合并 `proxy-providers` 字典，地区测速组�
 
 ## 注意事项
 
-本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-16。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
+本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-18。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
 
 原作者：Rabbit-Spec；本转换版本仅作兼容性适配，规则来源与版权归原作者所有。
 
@@ -308,3 +308,12 @@ Proxy 新增 bybit.eu、bybit.kz、bybit.org、ffbbbdc6d3c353211fe2ba39c9f744cd.
 跟进上游 `1ade624836392aafeaf02a11bee294b5eff9c0d3`（17:00）：AIGC 新增 DOMAIN-SUFFIX,undetectable.ai，classical/text 共 437 条，继续优先于 Proxy 匹配。Proxy 新增 timeweb.org、tw1.ru、tw1.su、twc1.net、undetectable.ai、webtm.ru、youtube-3rd-party.com 七条后缀，转换为 +. 后缀语法，domain/text 共 27326 条；14 条 IP 和 1 条 classical 规则不变，完整覆盖 27341 条源规则。China 新增 7 条、移除 51 条后缀，domain/text 共 108574 条，另保留 DOMAIN-KEYWORD,sleep.pokemon，完整覆盖 108575 条源规则。其余 22 个规则文件仅更新时间戳，主配置和其余五个快照不重写。
 
 全部源文件固定在同一上游提交，19 个源文件和 12 个目标文件的 Git blob SHA 已核对。通过 18 个完整规则源语法、8 个快照逐条语义覆盖、YAML 结构及重复键、21 个策略组引用及循环、20 个 provider、31 条路由规则的目标、优先级与唯一 MATCH 兜底静态检查。21 个公开资源 URL 可访问并与固定提交内容一致；修改文件发布前另按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。6 地区筛选、DNS、HTTP 重写、固定导入 URL 和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
+
+
+### 2026-12-18 AIGC / Proxy / China / ChinaCIDR 规则同步
+
+跟进上游 `e8ec9734a000b3ca0db5ee9d689eaf69a31b485d`（07:12，包含 12 月 17 日与 18 日两个提交）：AIGC 新增 openaifoundation.org、tabbit.ai 两条后缀，共 439 条。Proxy 域名新增 192、移除 658 条，共 26860 条；精确域名与 +. 后缀分别保留原含义。Proxy IP 将 2001:b28:f23c::/48 和 2001:b28:f23d::/48 合并为等价的 2001:b28:f23c::/47，共 13 条；另有 1 条 classical 规则不变，完整覆盖 26874 条源规则。China 域名新增 460、移除 701 条，共 108333 条；1 条 keyword 不变，完整覆盖 108334 条源规则。ChinaCIDR 新增 29、移除 33 条文本条目，含网段调整、拆分及合并，转换后共 5451 条。所有删减均来自固定上游提交，转换未额外过滤规则。
+
+Telegram 远程规则由 15 条变为 13 条：移除上游测试标记域名，并将上述两个相邻 IPv6 /48 合并为 /47；现有 classical/text provider 可直接加载。LAN 移除同一测试标记域名，但主配置不直接引用 LAN.list，其局域网规则和 GEOIP,LAN 保持原样。其余 19 个变更规则文件仅更新时间戳；主配置、Manual 文件、模块、图标和相关脚本未变。
+
+所有源内容取自同一上游提交，19 个源文件和 12 个目标文件已核对 Git blob SHA。通过 18 个完整规则源语法、8 个快照逐条语义覆盖与顺序、YAML 结构和重复键、21 个策略组引用和循环、20 个 provider、31 条路由规则优先级及唯一 MATCH 兜底静态检查。21 个公开规则/配置 URL 可访问且内容与固定提交一致；修改文件另在发布前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。主配置、6 地区筛选、DNS、HTTP 重写、固定导入链接和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
