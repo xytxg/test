@@ -1,10 +1,9 @@
 # AIGC.list - Stash compatible rules
 # Classical/text Surge rules with malformed inline comments removed.
 # Upstream: https://github.com/Rabbit-Spec/Surge/tree/Master/Rules
-# Snapshot generated 2026-12-18; re-generate after upstream updates.
+# Snapshot generated 2026-12-19; re-generate after upstream updates.
 DOMAIN-SUFFIX,cursor.com
 DOMAIN-SUFFIX,cursor.sh
-DOMAIN,7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe
 DOMAIN,ai.developer.meta.com
 DOMAIN,ai.google.dev
 DOMAIN,aicode.clients.google.com
