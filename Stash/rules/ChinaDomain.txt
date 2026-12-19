@@ -1,7 +1,7 @@
 # ChinaDomain.txt - Stash compatible rules
 # Exact domains and suffixes retain upstream semantics. Other rules kept separately.
 # Upstream: https://github.com/Rabbit-Spec/Surge/tree/Master/Rules
-# Snapshot generated 2026-12-19; re-generate after upstream updates.
+# Snapshot generated 2026-12-20; re-generate after upstream updates.
 +.immersivetranslate.com
 +.petkit.com
 +.petkit.cn
@@ -33101,6 +33101,7 @@ xtratime.qcomgeo2.com
 +.flash8.net
 +.flash8f.com
 +.flashcat.cloud
++.flashduty.com
 +.flashgame163.com
 +.flashgene.com
 +.flashkrypton.com
