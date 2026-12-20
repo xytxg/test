@@ -34,7 +34,7 @@ Stash 支持在覆写文件中合并 `proxy-providers` 字典，地区测速组�
 
 ## 注意事项
 
-本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-20。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
+本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-21。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
 
 原作者：Rabbit-Spec；本转换版本仅作兼容性适配，规则来源与版权归原作者所有。
 
@@ -331,3 +331,12 @@ Telegram 远程规则由 15 条变为 13 条：移除上游测试标记域名，
 跟进上游 `ea8857a5f5117846c5db88480f47856b7f06b0c1`（06:36）：Proxy 新增 bolt.new、goq.co.jp、goqsystem.com、lovable.app、lovable.dev、lovableproject.com、shadcn.com、turborepo.dev、v0.app、v0.com、v0.dev、vercel-insights.com、vercel-storage.com 共 13 条后缀，转换为 +. 后缀语法，domain/text 共 26874 条；13 条 IP 和 1 条 classical 规则不变，完整覆盖 26888 条源规则。China 新增 flashduty.com 后缀，domain/text 共 108306 条；1 条 keyword 不变，完整覆盖 108307 条源规则。其余 23 个变更规则文件仅更新时间戳，主配置及 Manual、模块、图标和相关脚本未变；其余六个快照不重写。
 
 全部内容取自同一上游提交，19 个源文件及 12 个目标文件已核对 Git blob SHA。18 个完整规则源语法、8 个快照逐条语义覆盖与顺序、YAML 结构与重复键、21 个策略组引用和循环、20 个 provider、31 条路由优先级与唯一 MATCH 兜底静态检查通过。21 个公开规则/配置 URL 可访问并与固定提交一致；修改文件另在发布前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。主配置、6 地区筛选、DNS、HTTP 重写、固定导入链接及私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
+
+
+### 2026-12-21 AIGC / Proxy / China 规则同步
+
+跟进上游 `e6b66e78806a1eceff265493725a8cb42f28f758`（06:55）：AIGC 新增 lovable.app、lovableproject.com 两条后缀，classical/text 共 440 条。Proxy 新增 30 条后缀，已转换为 +. 后缀语法，domain/text 共 26904 条；13 条 IP 和 1 条 classical 规则不变，完整覆盖 26918 条源规则。China 新增 5、移除 98 条后缀，domain/text 共 108213 条；1 条 keyword 不变，完整覆盖 108214 条源规则。全部删减均来自固定上游源内容。其余五个快照不重写。
+
+Game 新增 nentindo.net、pokemon-unitepgame.com 两条后缀，并调整六条已有后缀的位置，无删减，共 170 条；现有 classical/text provider 可直接加载。其余 21 个变更规则文件仅更新时间戳；主配置及 Manual、模块、图标和相关脚本未变。
+
+全部源内容取自同一上游提交，19 个源文件及 12 个目标文件已核对 Git blob SHA。18 个完整规则源语法、8 个快照逐条语义覆盖与顺序、YAML 结构与重复键、21 个策略组引用和循环、20 个 provider、31 条路由优先级与唯一 MATCH 兜底静态检查通过。21 个公开规则/配置 URL 可访问并与固定提交一致；修改文件另在发布前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。保留主配置、6 地区筛选、DNS、HTTP 重写、固定导入链接及私人订阅本地覆写方法。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
