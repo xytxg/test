@@ -1,0 +1,30 @@
+name: Christmas tree • build and test
+on:
+  push:
+    branches: [main]
+    paths: ['xmas/**', '.github/workflows/xmas.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: xmas
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: xmas
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xmas-web
+          path: xmas/public/
+          if-no-files-found: error
