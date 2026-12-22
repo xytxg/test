@@ -3,3 +3,4 @@ public/
 .wrangler/
 .dev.vars
 node_modules/
+.checks/

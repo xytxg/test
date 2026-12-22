@@ -1,0 +1,168 @@
+/* The canvas stays full bleed. Place controls inside the usable viewport. */
+.stage {
+  --safe: max(16px, env(safe-area-inset-bottom, 0px));
+  --edge: max(var(--safe), clamp(22px, 3.4vw, 46px));
+  --dock: 62px;
+  --glass: linear-gradient(112deg, #222338c9, #111222da 64%, #211929c7);
+  --soft-border: 1px solid #fff3d62e;
+  --bound: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+  --glint: color-mix(in srgb, var(--gold) 75%, white);
+  --cream: linear-gradient(130deg, #fff8e8, var(--glint) 56%, var(--gold));
+  --shade: 0 12px 36px #0202096e, inset 0 1px 0 #ffffff14;
+}
+.stage .top {
+  padding: calc(20px + env(safe-area-inset-top)) var(--bound) 0;
+  font-size: 13px;
+  letter-spacing: .14em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.stage .top .soft { color: #f8f1e6b9; margin-left: 6px; letter-spacing: .04em }
+.stage .badge { gap: 10px; color: var(--glint) }
+.stage .badge svg { width: 24px; height: 24px; color: inherit }
+.badge strong { color: #fffaf2; font-size: 14px; font-weight: 600; letter-spacing: .28em }
+.badge time { border-left: 1px solid #f8e8cd52; padding-left: 12px; font-size: 11px; letter-spacing: .16em }
+.stage .intro { left: var(--bound) }
+.stage:not([data-opening]) .intro { max-width: min(32vw, 460px) }
+.stage:not([data-opening]) .title { font-size: clamp(46px, 5.85vw, 113px) }
+.stage .greeting { font-size: clamp(20px,1.8vw,32px); margin-top: .38em }
+.stage .dock { right: var(--bound); bottom: var(--edge) }
+.stage .toolbar, .stage .menu, .noel-hud {
+  color: #fff6eb;
+  border: var(--soft-border);
+  box-shadow: var(--shade);
+  border-radius: 32px;
+  background: var(--glass);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+}
+.stage .toolbar { gap: 2px; padding: 7px; align-items: center }
+.stage :is(.toolbar,.menu,.noel-hud) > .pill {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #fcf6ed;
+  cursor: pointer;
+  background: transparent;
+  box-shadow: none;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: 500 14px/1.2 var(--font);
+  padding: 0 15px;
+  min-height: 46px;
+  transition: background .22s, color .22s, transform .22s, box-shadow .22s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.stage .toolbar .pill svg, .noel-hud svg { width: 20px; height: 20px; flex-shrink: 0 }
+.stage .toolbar>.pill:active, .noel-hud button:active { transform: scale(.94) }
+.stage .toolbar .pill:focus-visible, .noel-hud .pill:focus-visible { outline: 2px solid var(--glint); outline-offset: 1px }
+@media (hover:hover) {
+  .stage :is(.toolbar,.menu,.noel-hud)>.pill:hover { background-color:#ffffff13; translate: none }
+}
+.stage .toolbar>.pill[aria-pressed=true], .stage .toolbar>.pill[data-sounding],
+.stage .menu>.pill[aria-pressed=true] { color: var(--glint); background: #ffedc914; border-color: #ffedc921 }
+.stage .toolbar>.pill[data-project], .stage .noel-hud>.pill[data-project-pause] {
+  color: #211a20;
+  background: var(--cream);
+  box-shadow: inset 0 1px #fff9, 0 3px 18px color-mix(in srgb, var(--gold) 22%, transparent);
+}
+.stage .toolbar>.pill[data-project][aria-busy=true] { opacity: .7; cursor: progress }
+.stage .menu {
+  --menu-height: calc(100dvh - var(--dock) - var(--edge) - env(safe-area-inset-top) - 34px);
+  max-height: var(--menu-height);
+  overflow-y:auto;
+  overscroll-behavior: contain;
+  bottom: calc(var(--edge) + var(--dock) + 12px);
+  right: var(--bound);
+  border-radius: 24px;
+  padding: 9px;
+  gap: 4px;
+  background-color: #080812a8;
+}
+.stage #xmas-settings:popover-open { grid-template-columns: repeat(2, minmax(0,1fr)); width: min(316px, calc(100vw - 24px)) }
+.stage #xmas-settings>.pill { justify-content: flex-start; border-radius: 15px; gap: 10px; padding-inline: 12px; white-space: nowrap }
+.stage #xmas-settings>.pill svg { color: var(--glint); width: 19px }
+.stage #xmas-sound > button { border-radius: 16px }
+.stage:not([data-track]) #xmas-sound .default-track { display: none }
+.stage[data-theming] .toolbar { background: none; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none }
+.stage .theme-panel:popover-open { right: 0; bottom: var(--edge); max-height: calc(100dvh - var(--edge) - env(safe-area-inset-top) - 12px) }
+.stage .theme-panel .theme-done { color: var(--glint); background: #ffffff0d }
+.stage .tray { bottom: calc(var(--edge) + var(--dock) + 12px); width: max-content; max-width: calc(100vw - 22px) }
+.stage .toast { max-width: min(440px, calc(100vw - 24px)); white-space: normal; text-align:center; line-height:1.5; text-wrap:balance; background-color:#0f1023ce }
+.stage[data-focus] .tray { bottom: var(--edge) }
+.stage .note { font-size: 19px; flex-shrink: 1; min-width: 0 }
+.stage .focus-bar { flex-wrap: nowrap; max-width: calc(100vw - 22px) }
+.stage .focus-bar>.pill { white-space: nowrap; flex:none }
+.stage .corner { right: var(--bound); top: calc(84px + env(safe-area-inset-top)) }
+.stage[data-projecting] :is(.intro,.top,.tray,.corner,.dock,.reveal,.frame,.cursor) {
+  opacity:0!important; visibility:hidden!important; pointer-events:none!important;
+}
+.stage[data-projecting] { touch-action: none }
+.stage[data-projecting] .canvas { pointer-events: none }
+.noel-hud {
+  display: flex;
+  align-items:center;
+  justify-content: center;
+  width:max-content;
+  position: absolute;
+  left: 50%;
+  bottom: var(--edge);
+  translate:-50%;
+  padding: 6px;
+  gap: 3px;
+  transition: opacity .4s, transform .4s;
+}
+.noel-hud[hidden] { display: none }
+.noel-hud[data-asleep] { opacity:0; transform:translateY(9px); pointer-events:none }
+.noel-hud [data-project-counter] { min-width:74px; padding-inline: 8px; font-size:12px; letter-spacing:.08em; font-variant-numeric: tabular-nums; text-align:center; color: var(--glint) }
+.stage .noel-hud>.pill { width:46px; border-radius:50%; padding:0 }
+.noel-hud [data-stop] { margin-left:4px }
+.noel-hud:not([data-paused]) [data-project-pause] svg+svg, .noel-hud[data-paused] [data-project-pause] svg:first-child { display:none }
+@media (max-width: 1040px) {
+  .stage .toolbar>.pill { padding-inline: 10px; min-width: 57px; flex-direction: column; gap: 4px; border-radius: 19px; font-size:12px; min-height:54px }
+  .stage .toolbar { padding: 6px; border-radius: 25px }
+  .stage .toolbar .pill>span { flex-direction:column; gap:4px }
+  .stage { --dock: 68px }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .stage { --edge: var(--safe); --bound: max(16px, env(safe-area-inset-left), env(safe-area-inset-right)) }
+  .stage .top { padding-top: calc(env(safe-area-inset-top) + 7px); font-size: 11px }
+  .stage .badge { gap: 7px }
+  .stage .badge svg { width:20px; height:20px }
+  .stage .badge strong { font-size:12px }
+  .stage .badge time { font-size:10px; padding-left:9px }
+  .stage .dock { left: 50%; right: auto; translate: -50%; width:min(450px, calc(100vw - 24px)) }
+  .stage .toolbar>.pill { min-width: 0; flex:1 1 0; padding:0; font-size:11.5px; line-height:1.1; gap:5px }
+  .stage .toolbar .pill svg { width:20px;height:20px }
+  .stage .menu:not(.theme-panel) { right:max(12px, calc(50% - 225px)) }
+  .stage:not([data-opening]) .intro { bottom:auto; top:calc(env(safe-area-inset-top) + 65px); max-width:calc(100vw - 2 * var(--bound)); left:50%; translate:-50%; width:max-content; justify-items:center }
+  .stage:not([data-opening]) .title { font-size:clamp(34px, 9.3vw, 59px); display:flex; gap:.3em }
+  .stage:not([data-opening]) .title .line { margin-left:calc(-1 * var(--bleed)) }
+  .stage .greeting { margin-top:.15em; font-size:clamp(17px,4.8vw,24px); text-align:center; max-width:min(80vw,490px); line-height:1.22 }
+  .stage[data-hand]:not([data-opening]) .intro { left:var(--bound); translate:none; max-width:calc(100vw - 170px); justify-items:start }
+  .stage[data-hand]:not([data-opening]) .title { font-size:clamp(24px,6.3vw,40px) }
+  .stage[data-hand] .corner { top:calc(env(safe-area-inset-top) + 60px) }
+  .stage[data-hand] .greeting { text-align:left; max-width:100% }
+  .stage[data-opening] .title { font-size:min(16vw,70px) }
+  .stage .focus-bar .pill { padding-inline: 13px }
+  .stage[data-writing] .tray { top:auto; bottom:calc(var(--edge) + var(--dock) + 12px) }
+  .stage .theme-panel:popover-open { max-width:calc(100vw - 16px) }
+}
+@media (max-height: 540px) and (orientation:landscape) {
+  .stage { --edge:max(8px,env(safe-area-inset-bottom)); --dock:56px }
+  .stage .top { padding-top:env(safe-area-inset-top); font-size:11px }
+  .stage:not([data-opening]) .intro { left:var(--bound); top:55px; bottom:auto; translate:none; max-width:30vw; justify-items:start }
+  .stage:not([data-opening]) .title { display:grid; font-size:5vw; gap:0 }
+  .stage .dock { right:var(--bound); left:auto; translate:none; width: min(390px,calc(100vw - var(--bound) * 2)) }
+  .stage .toolbar { padding:4px }
+  .stage .toolbar>.pill { min-height:44px; flex:1; min-width:0; padding-inline:0; gap:2px; font-size:10px }
+  .stage .toolbar .pill svg { width:17px; height:17px }
+  .stage .greeting { font-size:16px; max-width:28vw; text-align:left }
+}
+@media (prefers-reduced-motion:reduce) {
+  .stage *, .stage *::before, .stage *::after { transition-duration:0s!important; animation-duration:0s!important }
+}

@@ -28,3 +28,14 @@ jobs:
           name: xmas-web
           path: xmas/public/
           if-no-files-found: error
+      - name: Test the WebGL interface and offline gift
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          CHROME="$(command -v google-chrome)" node tests/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xmas-checks
+          path: xmas/.checks/*.png
+          retention-days: 3
+          if-no-files-found: warn

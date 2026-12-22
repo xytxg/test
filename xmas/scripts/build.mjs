@@ -2,6 +2,9 @@
 // - offline.html：完整单文件，本地双击与「分享文件」都用它
 // - index.html：网页版，字体、手势资源与按需脚本拆进 assets/，文件名带内容哈希，长期缓存
 // - diagnose.html：网页版加诊断面板，用来排查内置浏览器的兼容问题
+import { integrate } from './renderer.mjs';
+import { layout } from './interface.mjs';
+import { createShow } from '../src/show.js';
 import { original } from './upstream.mjs';
 import { scope } from './isolation.mjs';
 import { createHash } from 'node:crypto';
@@ -87,19 +90,28 @@ function split(html) {
     'import map',
   );
 
-  if (/data:font\/|id="xmas-asset-|data:text\/javascript/.test(html)) throw new Error('网页版里还有没拆出去的大件');
+  if (/data:font\/|id="xmas-asset-\d+">|data:text\/javascript/.test(html)) throw new Error('网页版里还有没拆出去的大件');
   return html;
 }
 
 const raw = await original();
 const hasLinks = process.argv.includes('--links');
-const scoped = replaceOnce(raw, 'var ge=`xmas-tree`,', 'var ge=globalThis.__noelScope,', '渲染器存储');
+const scoped = integrate(raw, read(src('aurora.glsl')));
 const init = `globalThis.__noelLinks=${hasLinks};globalThis.__noelScope=(${scope})(document.getElementById("xmas-gift"),globalThis.__noelLinks&&new URLSearchParams(location.search).get("g"));`;
-const page = replaceOnce(withRuntime(scoped), '<script id="xmas-gift-runtime">', '<script id="xmas-gift-runtime">' + init + '\n', '礼物入口');
+const source = replaceOnce(withRuntime(scoped), '<script id="xmas-gift-runtime">', '<script id="xmas-gift-runtime">' + init + '\n', '礼物入口');
+
+const controls = inlineSafe(read(src('controls.js')), 'controls.js');
+const addon = '\n;(() => {\n' + createShow + '\n' + controls + '\n})();\n';
+const hook = source.indexOf('</script>', source.indexOf('<script id="xmas-gift-runtime">'));
+if (hook < 0) throw Error('Missing runtime closing tag');
+const license = read(join(root, 'LICENSE')).replaceAll('--', '—');
+const page = layout(source.slice(0, hook) + addon + source.slice(hook), read(src('noel.css')))
+  .replace('<head>', () => '<head><!--\n' + license + '\nAdapted from Octy-10/xmas. See xytxg/test/xmas for source.\n-->');
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(ASSETS, { recursive: true });
 
+// Also works from a static directory such as /xmas/ without a domain of its own.
 const site = split(page);
 const diagnose = replaceOnce(site, '<meta charset="utf-8">', () => `<meta charset="utf-8"><script>${inlineSafe(read(src('diagnose.js')), 'diagnose.js')}</script>`, '诊断脚本插入点');
 

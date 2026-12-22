@@ -5,6 +5,11 @@
   const MUSIC = 'music';
   const TRACK = 'track';
   const GIFT = 'xmas-gift';
+  let storageFailed = false;
+  globalThis.__noelStorageFailed = () => {
+    storageFailed = true;
+    setTimeout(() => note('本机存储不足，更改只在本页有效，请先释放空间'), 120);
+  };
   const SETTINGS = 'xmas-gift-settings';
   const GREETING = 'xmas-greeting';
   const GREETING_LIMIT = 30;
@@ -20,7 +25,9 @@
   const offline = async () => {
     const response = await fetch(new URL('./offline.html', location.href));
     if (!response.ok) throw new Error('单文件取不到 ' + response.status);
-    return response.text();
+    const text = await response.text();
+    if (!text.includes(RUNTIME) || !text.includes('id="xmas-asset-0"')) throw Error('离线版不可用');
+    return text;
   };
 
   const open = () =>
@@ -304,6 +311,8 @@
   /** 把树上的照片、视频、字、音乐、祝福语、主题和音乐开关打包成礼物；什么都没有返回 null */
   async function pack() {
     await globalThis.__xmasGiftReady;
+    await tree.noelCount();
+    if (storageFailed) throw Error('本机存储失败，已取消分享');
     const db = await open();
     let photos, music;
     try {
@@ -313,9 +322,10 @@
     }
     const greeting = tidy(recall(GREETING));
     if (!photos.length && !music && !greeting) return null;
-    const items = await Promise.all(
-      photos.map(async ({ id, kind, caption, added, blob }) => ({ id, kind: kind ?? 'photo', caption, added, blob: await encode(blob) })),
-    );
+    // Encode sequentially to avoid holding all FileReader results twice on mobile.
+    const items = [];
+    for (const { id, kind, caption, added, blob } of photos.sort((a, b) => a.added - b.added))
+      items.push({ id, kind: kind ?? 'photo', caption, added, blob: await encode(blob) });
     return { items, track: music ? await encode(music) : null, greeting, theme: tree?.dataset.theme, palette: tree?.dataset.palette, settings: { music: pressed('music') } };
   }
 
@@ -327,6 +337,7 @@
     const json = JSON.stringify(gift).replace(/</g, '\\u003c');
     const base = (source ?? (await offline())).replace(/<script type="application\/json" id="xmas-gift">[^<]*<\/script>/, '');
     const at = base.indexOf(RUNTIME);
+    if (at < 0) throw Error('无法找到礼物入口');
     const html = base.slice(0, at) + '<script type="application/json" id="' + GIFT + '">' + json + '<\/script>' + base.slice(at);
     const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
     const link = document.createElement('a');
@@ -338,11 +349,12 @@
   }
 
   async function shareLink() {
+    if (!confirm('照片、音乐、文字将上传到本站。拥有链接的人都能打开，链接有效期为 30 天。继续分享吗？')) return;
     note('正在上传这棵树', true);
     const gift = await pack();
     if (!gift) return note('先挂上照片或写一句祝福再分享');
     const body = JSON.stringify(gift);
-    if (body.length > SHARE_LIMIT) return note('照片和视频太大了，去掉几个再分享');
+    if (new Blob([body]).size > SHARE_LIMIT) return note('照片和视频太大了，去掉几个再分享');
     const response = await fetch('/api/share', { method: 'POST', headers: { 'content-type': 'application/json' }, body });
     if (response.status === 413) return note('照片和视频太大了，去掉几个再分享');
     if (!response.ok) throw new Error('上传失败 ' + response.status);
@@ -366,7 +378,7 @@
       await task();
     } catch (error) {
       console.error(error);
-      note('没成功，再试一次');
+      note(storageFailed ? '本机存储不足，为避免遗漏照片已取消分享' : '没成功，请稍后再试');
     } finally {
       busy = false;
     }
