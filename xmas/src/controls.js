@@ -68,7 +68,7 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       notify('已生成无界面的 PNG 图片');
-    } catch { notify('保存失败，请在系统浏览器里重试'); }
+    } catch { notify('保存失败，稍后重试'); }
   };
 
   // The source also works after Christmas, with the next December as the target.
@@ -103,7 +103,7 @@
   }
   async function start() {
     if (loading || show) return;
-    if (tree.dataset.hand === 'loading') return notify('请等手势识别加载完成');
+    if (tree.dataset.hand === 'loading') return notify('手势识别加载中，稍后再试');
     if (tree.hasAttribute('data-writing')) get('[data-action="greeting-done"]').click();
     if (tree.hasAttribute('data-hand')) get('[data-action="gesture"]').click();
     loading = true;

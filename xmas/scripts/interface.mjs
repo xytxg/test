@@ -36,7 +36,7 @@ export function layout(html, css) {
     button('data-action="greeting"', 'write', '祝福语'),
     button('data-switch="veil"', 'aurora', '极光'),
     button('data-bare aria-pressed="false"', 'tree', '只看树'),
-    button('data-switch="eco"', 'leaf', '省电'),
+    button('data-switch="eco"', 'leaf', '节能'),
     button('data-action="fullscreen" aria-pressed="false"', 'full', '全屏'),
     button('data-action="clean" aria-pressed="false"', 'clean', '隐藏界面'),
   ].join('');
