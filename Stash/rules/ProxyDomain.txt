@@ -1,7 +1,7 @@
 # ProxyDomain.txt - Stash compatible rules
 # Extracted from original Proxy.list; domain/IP optimized; other rules preserved.
 # Upstream: https://github.com/Rabbit-Spec/Surge/tree/Master/Rules
-# Snapshot generated 2026-12-21; re-generate after upstream updates.
+# Snapshot generated 2026-12-22; re-generate after upstream updates.
 
 +.snbforums.com
 +.asuswrt-merlin.net
@@ -24458,6 +24458,7 @@ zftksc.launches.appsflyersdk.com
 +.voicettank.org
 +.vokevr.com
 +.vol.moe
++.volna.top
 +.volvo
 +.volvo-truck.nl
 +.volvo.ca

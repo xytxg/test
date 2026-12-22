@@ -34,7 +34,7 @@ Stash 支持在覆写文件中合并 `proxy-providers` 字典，地区测速组�
 
 ## 注意事项
 
-本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-21。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
+本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-22。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
 
 原作者：Rabbit-Spec；本转换版本仅作兼容性适配，规则来源与版权归原作者所有。
 
@@ -340,3 +340,12 @@ Telegram 远程规则由 15 条变为 13 条：移除上游测试标记域名，
 Game 新增 nentindo.net、pokemon-unitepgame.com 两条后缀，并调整六条已有后缀的位置，无删减，共 170 条；现有 classical/text provider 可直接加载。其余 21 个变更规则文件仅更新时间戳；主配置及 Manual、模块、图标和相关脚本未变。
 
 全部源内容取自同一上游提交，19 个源文件及 12 个目标文件已核对 Git blob SHA。18 个完整规则源语法、8 个快照逐条语义覆盖与顺序、YAML 结构与重复键、21 个策略组引用和循环、20 个 provider、31 条路由优先级与唯一 MATCH 兜底静态检查通过。21 个公开规则/配置 URL 可访问并与固定提交一致；修改文件另在发布前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。保留主配置、6 地区筛选、DNS、HTTP 重写、固定导入链接及私人订阅本地覆写方法。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
+
+
+### 2026-12-22 AIGC / Proxy 规则同步
+
+跟进上游 `739477ce4ac65521113d3b55690b7fb7166c9201`（09:54）：AIGC 新增 28、移除 6 条文本规则，共 462 条，已更新 classical/text 快照。其中 bing-shopping.microsoft-falcon.io、edgeservices.bing.com 从后缀改为精确域名，严格保留上游缩小后的匹配范围；移除 in.appcenter.ms、self.events.data.microsoft.com 两条精确域名、api.microsoftapp.net 后缀和 IP-ASN,14061,no-resolve。其余新增包括 NVIDIA、WorkOS、GitHub Copilot 相关域名，以及 302.ai、aihubmix.com、kling.ai、voyageai.com 后缀。保持 AIGC 先于 Microsoft 和 Proxy 的现有分流优先级。
+
+Proxy 新增 volna.top 后缀，转换为 +.volna.top，domain/text 共 26905 条；13 条 IP 和 1 条 classical 规则不变，完整覆盖 26919 条源规则。其余 23 个变更规则文件仅更新时间戳；主配置、Manual、模块、图标和相关脚本未变，其余六个快照不重写。
+
+全部内容取自同一上游提交，19 个源文件及 12 个目标文件已核对 Git blob SHA。18 个完整规则源语法、8 个快照逐条语义覆盖与顺序、YAML 结构及重复键、21 个策略组引用与循环、20 个 provider、31 条路由目标、优先级及唯一 MATCH 兜底静态检查通过。21 个公开规则/配置 URL 可访问且内容与固定提交一致；修改文件另在发布前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。主配置、6 地区筛选、DNS、HTTP 重写、固定导入链接及私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set) / [规则类型](https://stash.wiki/rules/rule-types)。
