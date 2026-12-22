@@ -21,7 +21,8 @@
   const online = location.protocol === 'https:' || location.protocol === 'http:';
   // 本地单文件：页面脚本还没跑，这时的 DOM 就是原始文件，分享文件时以它为底
   // 网页版拆开加载，分享文件时改取完整的单文件 /offline.html
-  const source = online ? null : '<!DOCTYPE html>' + document.documentElement.outerHTML;
+  const source = document.getElementById('xmas-asset-0')
+    ? '<!DOCTYPE html>' + document.documentElement.outerHTML : null;
   const offline = async () => {
     const response = await fetch(new URL('./offline.html', location.href));
     if (!response.ok) throw new Error('单文件取不到 ' + response.status);
@@ -91,6 +92,7 @@
     if (embedded) return JSON.parse(embedded.textContent);
     const id = online && globalThis.__noelLinks && new URLSearchParams(location.search).get('g');
     if (!id) return null;
+    if (!/^[A-Za-z0-9]{12}$/.test(id)) throw Error('链接格式不正确');
     const response = await fetch('/api/share/' + encodeURIComponent(id));
     if (response.status === 404) {
       note('这份礼物已经过期了');
@@ -114,7 +116,8 @@
     const gift = await incoming();
     if (!gift) return null;
     if (recall(GIFT) === gift.id) return settled(gift);
-    const photos = await Promise.all(gift.items.map(async (item) => ({ ...item, blob: await decode(item.blob) })));
+    const photos = [];
+    for (const item of gift.items) photos.push({ ...item, blob: await decode(item.blob) });
     const music = gift.track && (await decode(gift.track));
     const db = await open();
     try {
@@ -309,7 +312,7 @@
   }
 
   /** 把树上的照片、视频、字、音乐、祝福语、主题和音乐开关打包成礼物；什么都没有返回 null */
-  async function pack() {
+  async function pack(forLink = false) {
     await globalThis.__xmasGiftReady;
     await tree.noelCount();
     if (storageFailed) throw Error('本机存储失败，已取消分享');
@@ -322,6 +325,8 @@
     }
     const greeting = tidy(recall(GREETING));
     if (!photos.length && !music && !greeting) return null;
+    const total = photos.reduce((n, entry) => n + entry.blob.size, music?.size || 0);
+    if (forLink && total > SHARE_LIMIT * .75) throw new RangeError('文件较大，请选择分享文件');
     // Encode sequentially to avoid holding all FileReader results twice on mobile.
     const items = [];
     for (const { id, kind, caption, added, blob } of photos.sort((a, b) => a.added - b.added))
@@ -351,7 +356,7 @@
   async function shareLink() {
     if (!confirm('照片、音乐、文字将上传到本站。拥有链接的人都能打开，链接有效期为 30 天。继续分享吗？')) return;
     note('正在上传这棵树', true);
-    const gift = await pack();
+    const gift = await pack(true);
     if (!gift) return note('先挂上照片或写一句祝福再分享');
     const body = JSON.stringify(gift);
     if (new Blob([body]).size > SHARE_LIMIT) return note('照片和视频太大了，去掉几个再分享');
@@ -378,7 +383,7 @@
       await task();
     } catch (error) {
       console.error(error);
-      note(storageFailed ? '本机存储不足，为避免遗漏照片已取消分享' : '没成功，请稍后再试');
+      note(error instanceof RangeError ? '内容较大，请减少视频或改用分享文件' : storageFailed ? '存储不足，为避免遗漏照片已取消分享' : '没成功，请稍后再试');
     } finally {
       busy = false;
     }

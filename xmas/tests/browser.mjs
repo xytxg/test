@@ -16,15 +16,15 @@ const server = createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': type[extname(path)] || 'application/octet-stream' }).end(data);
   } catch { res.writeHead(404).end(); }
 });
-await mkdir('.checks', { recursive: true });
+await mkdir('test-output', { recursive: true });
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 const base = 'http://127.0.0.1:' + server.address().port + '/';
 const errors = [];
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/google-chrome',
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-dev-shm-usage'],
+  args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-dev-shm-usage'],
 });
-const shot = (p, name) => p.screenshot({ path: '.checks/' + name + '.png', scale: 'css', timeout: 30000 });
+const shot = (p, name) => p.screenshot({ path: 'test-output/' + name + '.png', scale: 'css', timeout: 30000 });
 async function visit(p, url) {
   p.on('pageerror', e => { console.error(e); errors.push(e.message); });
   p.on('console', m => { if (m.type() === 'error') console.error(m.text().slice(0, 600)); });
@@ -36,7 +36,7 @@ async function visit(p, url) {
   assert.ok(await p.locator('[data-ready]').count(), 'WebGL renderer did not initialise');
   await p.waitForSelector('xmas-tree:not([data-opening]) .dock');
   await p.evaluate(() => document.querySelector('xmas-tree').noelCount());
-  await p.waitForTimeout(900);
+  await p.waitForTimeout(1600);
 }
 async function checkDock(p) {
   const boxes = await p.locator('.toolbar > button').evaluateAll(elements => elements.map(e => {
@@ -85,7 +85,7 @@ try {
   await p.click('[data-project-pause]');
   await p.click('[data-next]');
   await p.waitForSelector('[data-focus=photo]');
-  await p.waitForTimeout(1400);
+  await p.waitForTimeout(2450);
   await shot(p,'projection');
   assert.equal(await p.textContent('[data-project-counter]'), '01 / 02');
   await p.click('[data-prev]');
@@ -102,11 +102,11 @@ try {
   await p.click('[data-action=greeting-done]');
   await more();
   const [file] = await Promise.all([p.waitForEvent('download'),p.click('[data-action=export]')]);
-  await file.saveAs('.checks/present-test.html');
+  await file.saveAs('test-output/present-test.html');
   await p.close();
   console.log('Portrait, PNG, navigation and export OK');
   const f = await page(375,812,true);
-  await visit(f, pathToFileURL(resolve('.checks/present-test.html')).href);
+  await visit(f, pathToFileURL(resolve('test-output/present-test.html')).href);
   assert.equal(await f.textContent('[data-greeting]'), '为你点亮一棵树');
   assert.equal(await f.evaluate(() => document.querySelector('xmas-tree').noelCount()), 2);
   await f.click('[data-project]');
@@ -130,6 +130,11 @@ try {
   await desktop.click('[data-theme-pick=frost]');
   await desktop.click('[data-theme-done]');
   await desktop.waitForSelector('xmas-tree[data-theme=frost]');
+  await desktop.click('[data-action=gesture]');
+  await desktop.waitForSelector('xmas-tree[data-hand=on]',{ timeout: 45000 });
+  await desktop.click('[data-action=gesture]');
+  await desktop.waitForSelector('xmas-tree[data-hand]',{ state:'detached' });
+  console.log('Camera and hand model started and stopped with a synthetic video stream');
   await desktop.close();
   assert.deepEqual(errors, []);
   console.log('Desktop, transitions and theme OK');

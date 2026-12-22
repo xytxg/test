@@ -19,10 +19,10 @@ export function newId() {
 }
 
 export const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store' } });
 
 const blob = (value, type) =>
-  value && typeof value.type === 'string' && type.test(value.type) && typeof value.data === 'string' && BASE64.test(value.data)
+  value && typeof value.type === 'string' && type.test(value.type) && typeof value.data === 'string' && value.data.length > 0 && value.data.length % 4 === 0 && BASE64.test(value.data)
     ? { type: value.type, data: value.data }
     : null;
 

@@ -36,6 +36,6 @@ jobs:
         if: always()
         with:
           name: xmas-checks
-          path: xmas/.checks/*.png
+          path: xmas/test-output/*.png
           retention-days: 3
           if-no-files-found: warn

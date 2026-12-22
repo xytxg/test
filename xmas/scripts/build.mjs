@@ -1,4 +1,4 @@
-// 由单文件源 上游固定版本 生成 public/：
+// 读取固定版本的渲染器，生成 public/ 下的三个入口
 // - offline.html：完整单文件，本地双击与「分享文件」都用它
 // - index.html：网页版，字体、手势资源与按需脚本拆进 assets/，文件名带内容哈希，长期缓存
 // - diagnose.html：网页版加诊断面板，用来排查内置浏览器的兼容问题
@@ -28,23 +28,6 @@ function replaceOnce(html, pattern, replace, label) {
   const out = html.replace(pattern, (...args) => (hits++, typeof replace === 'function' ? replace(...args) : replace));
   if (hits !== 1) throw new Error(`${label} 应该匹配一次，实际 ${hits} 次`);
   return out;
-}
-
-/** 把 src/runtime.js 内联进单文件，并确保「更多」菜单里有分享链接与分享文件。可重复执行 */
-function withRuntime(html) {
-  const OPEN = '<script id="xmas-gift-runtime">';
-  const SHARE = '<button type="button" class="pill" data-action="share" data-astro-cid-h63hbiql>分享链接</button>';
-  const EXPORT = /<button type="button" class="pill" data-action="export" data-astro-cid-h63hbiql>(?:导出|导出文件|分享文件)<\/button>/;
-
-  const start = html.indexOf(OPEN);
-  if (start < 0) throw new Error('page.html 里没找到礼物脚本');
-  html = html.slice(0, start) + OPEN + inlineSafe(read(src('runtime.js')), 'runtime.js') + html.slice(html.indexOf('</script>', start));
-
-  const exportButton = html.match(EXPORT);
-  if (!exportButton) throw new Error('page.html 里没找到分享文件按钮');
-  const buttons = (html.includes(SHARE) ? '' : SHARE) + exportButton[0].replace(/>[^<]+</, '>分享文件<');
-  html = html.replace(EXPORT, () => buttons);
-  return html.replace(/<!-- 不常用的操作：[^>]*-->/, '<!-- 不常用的操作：分享链接、分享文件、主题、祝福语、全屏、隐藏界面 -->');
 }
 
 /** 写进 assets/，返回站内地址。同样的内容得到同样的文件名 */
@@ -97,15 +80,23 @@ function split(html) {
 const raw = await original();
 const hasLinks = process.argv.includes('--links');
 const scoped = integrate(raw, read(src('aurora.glsl')));
-const init = `globalThis.__noelLinks=${hasLinks};globalThis.__noelScope=(${scope})(document.getElementById("xmas-gift"),globalThis.__noelLinks&&new URLSearchParams(location.search).get("g"));`;
-const source = replaceOnce(withRuntime(scoped), '<script id="xmas-gift-runtime">', '<script id="xmas-gift-runtime">' + init + '\n', '礼物入口');
-
+const hook = '<script id="xmas-gift-runtime">';
+const start = scoped.indexOf(hook);
+const end = scoped.indexOf('</script>', start);
+if (start < 0 || end < 0) throw Error('Missing gift runtime');
+const init = `globalThis.__noelLinks=${hasLinks};
+globalThis.__noelScope=(${scope})(document.getElementById("xmas-gift"),globalThis.__noelLinks&&new URLSearchParams(location.search).get("g"));`;
 const controls = inlineSafe(read(src('controls.js')), 'controls.js');
-const addon = '\n;(() => {\n' + createShow + '\n' + controls + '\n})();\n';
-const hook = source.indexOf('</script>', source.indexOf('<script id="xmas-gift-runtime">'));
-if (hook < 0) throw Error('Missing runtime closing tag');
+const runtime = inlineSafe(read(src('runtime.js')), 'runtime.js');
+const addon = `
+;(() => {
+${createShow}
+${controls}
+})();
+`;
+const source = scoped.slice(0, start) + hook + init + '\n' + runtime + addon + scoped.slice(end);
 const license = read(join(root, 'LICENSE')).replaceAll('--', '—');
-const page = layout(source.slice(0, hook) + addon + source.slice(hook), read(src('noel.css')))
+const page = layout(source, read(src('noel.css')))
   .replace('<head>', () => '<head><!--\n' + license + '\nAdapted from Octy-10/xmas. See xytxg/test/xmas for source.\n-->');
 
 rmSync(OUT, { recursive: true, force: true });
