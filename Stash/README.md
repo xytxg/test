@@ -34,7 +34,7 @@ Stash 支持在覆写文件中合并 `proxy-providers` 字典，地区测速组�
 
 ## 注意事项
 
-本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-22。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
+本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-26。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
 
 原作者：Rabbit-Spec；本转换版本仅作兼容性适配，规则来源与版权归原作者所有。
 
@@ -349,3 +349,14 @@ Game 新增 nentindo.net、pokemon-unitepgame.com 两条后缀，并调整六条
 Proxy 新增 volna.top 后缀，转换为 +.volna.top，domain/text 共 26905 条；13 条 IP 和 1 条 classical 规则不变，完整覆盖 26919 条源规则。其余 23 个变更规则文件仅更新时间戳；主配置、Manual、模块、图标和相关脚本未变，其余六个快照不重写。
 
 全部内容取自同一上游提交，19 个源文件及 12 个目标文件已核对 Git blob SHA。18 个完整规则源语法、8 个快照逐条语义覆盖与顺序、YAML 结构及重复键、21 个策略组引用与循环、20 个 provider、31 条路由目标、优先级及唯一 MATCH 兜底静态检查通过。21 个公开规则/配置 URL 可访问且内容与固定提交一致；修改文件另在发布前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。主配置、6 地区筛选、DNS、HTTP 重写、固定导入链接及私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set) / [规则类型](https://stash.wiki/rules/rule-types)。
+
+
+### 2026-12-26 AIGC / Proxy / China / ChinaCIDR 规则同步
+
+跟进上游 `957f443e3200c96267704a850299903dee1780be`（2026-12-25 07:48，覆盖 12 月 23 至 25 日三个提交）：AIGC 新增 113、移除 1 条规则，classical/text 共 574 条；移除的是精确域名 browser-intake-us5-datadoghq.com。新增域名涉及语音、视频、图像生成及相关资源，精确域名和后缀规则分别保留源含义，不合并、不扩大匹配范围，继续按现有服务优先级分流。
+
+Proxy 新增 binancefuture.com、delta-dubbing.online、reddituploads.com、vercel-analytics.com、vercel.link 五条后缀，已转换为 +. 后缀语法，domain/text 共 26910 条；13 条 IP 和 1 条 classical 规则不变，完整覆盖 26924 条源规则。China 域名新增 12、移除 120 条，共 108105 条；另保留 1 条 keyword，完整覆盖 108106 条源规则。ChinaCIDR 新增 17、移除 40 条文本条目，含 IPv4/IPv6 网段调整、拆分和合并，已提取为 5428 条 ipcidr/text 网段；所有删减和范围变化均来自固定上游源内容。
+
+Meta 规则由 43 条调整为 40 条，包含删除 meta.ai 后缀和两个 ASN 及排序调整；当前主配置没有引用 Meta.list，因此不加入本配置。其余 20 个变更规则文件仅更新时间戳；主配置、Manual、模块、图标和相关脚本未变，其余四个快照不重写。
+
+所有源文件固定在同一上游提交，19 个源文件及 12 个目标文件已核对 Git blob SHA。18 个完整规则源语法、8 个快照逐条语义覆盖及顺序、YAML 结构与重复键、21 个策略组引用及循环、20 个 provider、31 条路由目标、优先级和唯一 MATCH 兜底静态校验通过；21 个公开规则/配置 URL 可访问并与固定提交内容一致。修改文件另在发布前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。主配置、6 地区筛选、DNS、HTTP 重写、固定导入链接和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set) / [规则类型](https://stash.wiki/rules/rule-types)。
