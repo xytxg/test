@@ -360,3 +360,12 @@ Proxy 新增 binancefuture.com、delta-dubbing.online、reddituploads.com、verc
 Meta 规则由 43 条调整为 40 条，包含删除 meta.ai 后缀和两个 ASN 及排序调整；当前主配置没有引用 Meta.list，因此不加入本配置。其余 20 个变更规则文件仅更新时间戳；主配置、Manual、模块、图标和相关脚本未变，其余四个快照不重写。
 
 所有源文件固定在同一上游提交，19 个源文件及 12 个目标文件已核对 Git blob SHA。18 个完整规则源语法、8 个快照逐条语义覆盖及顺序、YAML 结构与重复键、21 个策略组引用及循环、20 个 provider、31 条路由目标、优先级和唯一 MATCH 兜底静态校验通过；21 个公开规则/配置 URL 可访问并与固定提交内容一致。修改文件另在发布前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。主配置、6 地区筛选、DNS、HTTP 重写、固定导入链接和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set) / [规则类型](https://stash.wiki/rules/rule-types)。
+
+
+### 2026-12-26 07:36 上游规则同步
+
+跟进上游 `f239ffddc5aedb9e8a6b81600a41e49ce57ac7ca`：AIGC 新增精确域名 alkalimakersuiteapplets.pa.clients.google.com、alkalimakersuiteapplets.pa.clients6.google.com、labstailwind.pa.googleapis.com，以及 ai.dev 后缀，共 578 条，已更新 classical/text 快照。保留已有 labstailwind.pa.googleapis.com 后缀规则，不合并或改变上游含义；AIGC 仍按现有顺序优先匹配。
+
+Proxy 新增 welib.gl 后缀，转换为 +.welib.gl，domain/text 共 26911 条；13 条 IP 和 1 条 classical 规则不变，全部 26925 条源规则完整覆盖。其余 23 个变更文件仅更新时间戳，主配置、Manual、模块、图标和相关脚本未变，其余六个快照不重写。
+
+所有内容固定在同一上游提交，19 个源文件及 12 个目标文件已核对 Git blob SHA。18 个完整规则源、8 个快照逐条语义覆盖及顺序、YAML 结构与重复键、21 个策略组引用及循环、20 个 provider、31 条路由目标与优先级、唯一 MATCH 兜底静态检查通过；21 个公开规则/配置 URL 可访问并与固定提交一致，修改文件另在发布前按提交 URL 核验。仅静态检查，未进行 Stash 实机测试。主配置、6 地区筛选、DNS、HTTP 重写、固定导入链接及私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
