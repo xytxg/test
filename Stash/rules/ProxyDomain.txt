@@ -1,7 +1,7 @@
 # ProxyDomain.txt - Stash compatible rules
 # Extracted from original Proxy.list; domain/IP optimized; other rules preserved.
 # Upstream: https://github.com/Rabbit-Spec/Surge/tree/Master/Rules
-# Snapshot generated 2026-12-26; re-generate after upstream updates.
+# Snapshot generated 2026-12-27; re-generate after upstream updates.
 
 +.snbforums.com
 +.asuswrt-merlin.net
@@ -2052,6 +2052,7 @@ zftksc.launches.appsflyersdk.com
 +.annas-archive.gd
 +.annas-archive.gl
 +.annas-archive.pk
++.anntw.com
 +.annualpelvicexam.com
 +.annualreviews.org
 +.anobii.com
@@ -2645,6 +2646,7 @@ zftksc.launches.appsflyersdk.com
 +.asianxxxvideos.cc
 +.asiaone.com
 +.asiasociety.org
++.asiatimes.com
 +.asjmapihost.cc
 +.ask.com
 +.askfacebook.net
@@ -4961,6 +4963,7 @@ zftksc.launches.appsflyersdk.com
 +.bunny.net
 +.bunnycdn.com
 +.bunnylust.com
++.bunshun.jp
 +.burningcamel.com
 +.burstly.net
 +.burstlyrewards.com
@@ -5458,6 +5461,7 @@ zftksc.launches.appsflyersdk.com
 +.cdnmhws.cc
 +.cdnmhwscc.vip
 +.cdnpure.com
++.cdns.com.tw
 +.cdnuc.vip
 +.cdnvideo.ru
 +.cdnvideohub.com
@@ -5654,9 +5658,11 @@ zftksc.launches.appsflyersdk.com
 +.chess.com
 +.chesscomfiles.com
 +.chhongbi.org
++.chiangraitimes.com
 +.chianxv.buzz
 +.chibabank.co.jp
 +.chibakogyo-bank.co.jp
++.chibanippo.co.jp
 +.chicagolandbmw.com
 +.chicksonblackdicks.com
 +.chickstagram.com
@@ -5754,6 +5760,7 @@ zftksc.launches.appsflyersdk.com
 +.chtf.org.tw
 +.chuangb15.xyz
 +.chubbypornonly.com
++.chugoku-np.co.jp
 +.chugokubank.co.jp
 +.chuneo.xyz
 +.chunja19.net
@@ -6025,6 +6032,7 @@ zftksc.launches.appsflyersdk.com
 +.cnet.com
 +.cnet.de
 +.cnetfrance.fr
++.cnews.com.tw
 +.cnivogue.com.au
 +.cnix-gov-cn.com
 +.cnn.com
@@ -7017,6 +7025,7 @@ zftksc.launches.appsflyersdk.com
 +.dialga.com
 +.dialogflow.com
 +.diamantewebcam.com
++.diamond.jp
 +.diamondgirls.co.uk
 +.diamondgirlstudio.com
 +.dianapost.com
@@ -10383,6 +10392,7 @@ zftksc.launches.appsflyersdk.com
 +.global-sci.org
 +.globaledu.org
 +.globaljihad.net
++.globalnewstv.com.tw
 +.globalrescue.net
 +.globalriskregulator.com
 +.globalsecurity.org
@@ -11010,6 +11020,7 @@ zftksc.launches.appsflyersdk.com
 +.gumroad.com
 +.gumtree.sg
 +.gunmabank.co.jp
++.gunosy.com
 +.gunsamerica.com
 +.guo.media
 +.guochantube.com
@@ -11635,6 +11646,7 @@ zftksc.launches.appsflyersdk.com
 +.hoes.com
 +.hoge.7jp.info
 +.hojemacau.com.mo
++.hokkaido-np.co.jp
 +.hokkoku.co.jp
 +.hokuetsubank.co.jp
 +.hokutobank.co.jp
@@ -12165,6 +12177,7 @@ zftksc.launches.appsflyersdk.com
 +.i-book.net
 +.i-cable.com
 +.i-cablecomm.com
++.i-meihua.com
 +.i-mobile.co.jp
 +.i-o-u.info
 +.i-scmp.com
@@ -13343,6 +13356,7 @@ zftksc.launches.appsflyersdk.com
 +.iza.ne.jp
 +.izbank.ir
 +.izmirautodeskegitimleri.com
++.j-cast.com
 +.j.mp
 +.j2objc.org
 +.jabcomix.com
@@ -13543,6 +13557,7 @@ zftksc.launches.appsflyersdk.com
 +.jb.gg
 +.jb22.lol
 +.jbe-platform.com
++.jbpress.ismedia.jp
 +.jburl.top
 +.jc11.tw
 +.jcpenney.com
@@ -13851,6 +13866,7 @@ zftksc.launches.appsflyersdk.com
 +.kamkombank.ru
 +.kampalaexclusiveescorts.com
 +.kanald.com.tr
++.kanaloco.jp
 +.kanav.info
 +.kannewyork.com
 +.kanporno.com
@@ -14090,6 +14106,7 @@ zftksc.launches.appsflyersdk.com
 +.knoxemm.com
 +.koalaporn.com
 +.kobbeatssbydredk.com
++.kobe-np.co.jp
 +.kobe-pastel.com
 +.kobo.com
 +.kobobooks.com
@@ -14191,6 +14208,7 @@ zftksc.launches.appsflyersdk.com
 +.kyodoimages.jp
 +.kyodonews.jp
 +.kyodonews.net
++.kyoto-np.co.jp
 +.kyotobank.co.jp
 +.kyurem.com
 +.kzaobao.com
@@ -16860,8 +16878,10 @@ zftksc.launches.appsflyersdk.com
 +.newpppp.com
 +.news.co.uk
 +.news.com.au
++.news.livedoor.com
 +.news.mt.co.kr
 +.news.net.au
++.news.ntv.co.jp
 +.news.seehua.com
 +.news1.kr
 +.news18.com
@@ -16876,6 +16896,7 @@ zftksc.launches.appsflyersdk.com
 +.newsconcierge.com.au
 +.newscorp.com
 +.newscorpaustralia.com
++.newsdig.tbs.co.jp
 +.newsensations.com
 +.newsextv.com
 +.newsexwap.com
@@ -16889,6 +16910,7 @@ zftksc.launches.appsflyersdk.com
 +.newsmax.in
 +.newsmaxtv.com
 +.newsnowfox.com
++.newspicks.com
 +.newsprestigenetwork.com.au
 +.newsprinters.co.uk
 +.newssyndication.com
@@ -17012,6 +17034,7 @@ zftksc.launches.appsflyersdk.com
 +.niconico.com
 +.nicoseiga.jp
 +.nicovideo.jp
++.nifty.com
 +.night.livedoor.biz
 +.nightclub.eu
 +.nights.fun
@@ -17228,6 +17251,7 @@ zftksc.launches.appsflyersdk.com
 +.niosii.net
 +.nipbank.ru
 +.nirsoft.net
++.nishinippon.co.jp
 +.nishinipponbank.co.jp
 +.nist.gov
 +.nitter.cc
@@ -17686,6 +17710,7 @@ zftksc.launches.appsflyersdk.com
 +.okcoin.com
 +.okex.com
 +.okinawabank.co.jp
++.okinawatimes.co.jp
 +.okiwine.jp
 +.okk.tw
 +.okkisokuho.com
@@ -18617,6 +18642,7 @@ zftksc.launches.appsflyersdk.com
 +.pinterest.vn
 +.pinterestmail.com
 +.pintool.com
++.pinview.com.tw
 +.piratecams.com
 +.pirates-forum.org
 +.pirouvr.com
@@ -19246,6 +19272,7 @@ zftksc.launches.appsflyersdk.com
 +.presentation.new
 +.presentationzen.com
 +.president.ir
++.president.jp
 +.presidentlee.tw
 +.press.vin
 +.pressria.ru
@@ -21264,6 +21291,7 @@ zftksc.launches.appsflyersdk.com
 +.slinginternational.com
 +.slobodnaevropa.mk
 +.slotbitches.com
++.slownews.com
 +.slutload.com
 +.slutmoonbeam.com
 +.sluts.xyz
@@ -21287,6 +21315,7 @@ zftksc.launches.appsflyersdk.com
 +.smartfea.com
 +.smartline.com.au
 +.smartnastran.com
++.smartnews.com
 +.smartone.com
 +.smartoneholdings.com
 +.smartonerobotics.com
@@ -22265,6 +22294,7 @@ zftksc.launches.appsflyersdk.com
 +.taiwanncf.org.tw
 +.taiwannews.com.tw
 +.taiwansex.tw
++.taiwantimes.com.tw
 +.taiwantoday.tw
 +.taiwantt.org.tw
 +.tajimabank.co.jp
@@ -22311,6 +22341,7 @@ zftksc.launches.appsflyersdk.com
 +.target.com
 +.targetimg1.com
 +.tarkov.com
++.taronews.tw
 +.tarr.uspto.gov
 +.tasexy.com
 +.tasexy.top
@@ -22508,8 +22539,11 @@ zftksc.launches.appsflyersdk.com
 +.thai69.com
 +.thaichix.com
 +.thaicuties.com
++.thaiexaminer.com
 +.thaigirls.net
 +.thaigirls100.net
++.thaipbsworld.com
++.thaipublica.org
 +.thanksloyalty.com
 +.thawte.com
 +.thawte.de
@@ -22938,6 +22972,7 @@ zftksc.launches.appsflyersdk.com
 +.tokenlon.im
 +.tokenplus.app
 +.tokyo-hot.com
++.tokyo-np.co.jp
 +.tokyo-porn-tube.com
 +.tokyo-sports.co.jp
 +.tokyo-tosho.net
@@ -23433,6 +23468,7 @@ zftksc.launches.appsflyersdk.com
 +.twvid.com
 +.tx.me
 +.tx5254.com
++.txbiz.tv-tokyo.co.jp
 +.txcloud.net
 +.txdirectv.com
 +.txqzz34r.com

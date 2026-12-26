@@ -369,3 +369,12 @@ Meta 规则由 43 条调整为 40 条，包含删除 meta.ai 后缀和两个 ASN
 Proxy 新增 welib.gl 后缀，转换为 +.welib.gl，domain/text 共 26911 条；13 条 IP 和 1 条 classical 规则不变，全部 26925 条源规则完整覆盖。其余 23 个变更文件仅更新时间戳，主配置、Manual、模块、图标和相关脚本未变，其余六个快照不重写。
 
 所有内容固定在同一上游提交，19 个源文件及 12 个目标文件已核对 Git blob SHA。18 个完整规则源、8 个快照逐条语义覆盖及顺序、YAML 结构与重复键、21 个策略组引用及循环、20 个 provider、31 条路由目标与优先级、唯一 MATCH 兜底静态检查通过；21 个公开规则/配置 URL 可访问并与固定提交一致，修改文件另在发布前按提交 URL 核验。仅静态检查，未进行 Stash 实机测试。主配置、6 地区筛选、DNS、HTTP 重写、固定导入链接及私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set)。
+
+
+### 2026-12-27 07:10 上游规则同步
+
+跟进上游 `f7c6de82fede70d1e52ba557ca2ac22801f1e0f2`：AIGC 新增 geller-pa.googleapis.com、proactivebackend-pa.googleapis.com 两条精确域名，移除 aida.googleapis.com、labstailwind.pa.googleapis.com、robinfrontend-pa.googleapis.com 三条后缀，共 577 条。保留已有 labstailwind.pa.googleapis.com 精确规则，严格按源内容调整匹配范围，不合并规则。
+
+Proxy 新增 36 条后缀，包括 anntw.com、asiatimes.com、bunshun.jp、smartnews.com 等，逐条转换为 +. 后缀语法；domain/text 共 26947 条，13 条 IP 和 1 条 classical 规则不变，全部 26961 条源规则完整覆盖。其余 21 个变更文件仅更新时间戳。主配置、Manual、模块、图标和脚本未变，其余六个快照不重写。
+
+所有源内容固定在同一提交，19 个源文件及 12 个目标文件已核对 Git blob SHA。18 个完整规则源语法、8 个快照逐条语义覆盖及顺序、YAML 结构与重复键、21 个策略组引用及循环、20 个 provider、31 条路由目标与优先级、唯一 MATCH 兜底静态校验通过；21 个公开规则/配置 URL 可访问并与固定提交内容一致，修改文件另在发布前按提交 URL 核验。仅静态检查，未进行 Stash 实机测试。主配置、6 地区筛选、DNS、固定导入链接及私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set) / [规则类型](https://stash.wiki/rules/rule-types)。
