@@ -34,7 +34,7 @@ Stash 支持在覆写文件中合并 `proxy-providers` 字典，地区测速组�
 
 ## 注意事项
 
-本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-26。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
+本项目使用上游可在线更新的规则集；`rules/Proxy*.txt`、`ChinaCIDR.txt`、`AIGC.list`、`TikTok.list` 在上游有更新时需要重新生成；最近一次核对为 2026-12-30。此版本已经过配置结构与公开规则源检查，但**未能在你的 Stash 实机进行运行测试**。
 
 原作者：Rabbit-Spec；本转换版本仅作兼容性适配，规则来源与版权归原作者所有。
 
@@ -378,3 +378,14 @@ Proxy 新增 welib.gl 后缀，转换为 +.welib.gl，domain/text 共 26911 条�
 Proxy 新增 36 条后缀，包括 anntw.com、asiatimes.com、bunshun.jp、smartnews.com 等，逐条转换为 +. 后缀语法；domain/text 共 26947 条，13 条 IP 和 1 条 classical 规则不变，全部 26961 条源规则完整覆盖。其余 21 个变更文件仅更新时间戳。主配置、Manual、模块、图标和脚本未变，其余六个快照不重写。
 
 所有源内容固定在同一提交，19 个源文件及 12 个目标文件已核对 Git blob SHA。18 个完整规则源语法、8 个快照逐条语义覆盖及顺序、YAML 结构与重复键、21 个策略组引用及循环、20 个 provider、31 条路由目标与优先级、唯一 MATCH 兜底静态校验通过；21 个公开规则/配置 URL 可访问并与固定提交内容一致，修改文件另在发布前按提交 URL 核验。仅静态检查，未进行 Stash 实机测试。主配置、6 地区筛选、DNS、固定导入链接及私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set) / [规则类型](https://stash.wiki/rules/rule-types)。
+
+
+### 2026-12-30 08:58 上游规则同步
+
+跟进上游 `6731fd7cea899d44c776eb2e38f559b6c1839fff`（覆盖基准后四个提交）：AIGC 新增四条精确域名 antigravity-cli-auto-updater-974169037036.us-central1.run.app、jetski-webchannel.googleapis.com、lh3.googleusercontent.com、stitch.googleapis.com，以及 google.ai、stitch.google.com 两条后缀，共 583 条，已更新 classical/text 快照。精确域名与后缀分别保留，不合并匹配范围。
+
+Proxy 域名新增 122、移除 5 条，共 27064 条，后缀逐条转换为 +. 语法；13 条 IP 和 1 条 classical 规则不变，全部 27078 条源规则完整覆盖。移除四条精确域名 dc.applicationinsights.azure.com、live.applicationinsights.azure.com、sa78gs.wpc.edgecastcdn.net、sni1dcb6gl.wpc.edgecastcdn.net 及 services.googleapis.cn 后缀；新增 applicationinsights.azure.com 后缀按源内容扩大匹配范围。
+
+China 域名新增 472、移除 2 条，共 108575 条；移除 ctdsb.clouddiffuse.xyz 精确域名和 wang 后缀，保留 1 条 keyword，完整覆盖 108576 条源规则。新增域名包含广告和统计服务，但按上游归类保持 DIRECT，不启用默认禁用的广告拦截功能。其余 22 个变更文件仅更新时间戳；主配置、Manual、模块、图标及脚本未变，其余五个快照不重写。
+
+全部源文件固定在同一提交，19 个源文件及 12 个目标文件已核对 Git blob SHA。18 个完整规则源语法、8 个快照逐条语义覆盖及顺序、YAML 结构和重复键、21 个策略组引用及循环、20 个 provider、31 条路由目标和优先级、唯一 MATCH 兜底静态检查通过；21 个公开规则及配置 URL 可访问且内容与固定提交一致。修改文件另在发布前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。主配置、6 地区筛选、DNS、HTTP 重写、固定导入链接和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set) / [规则类型](https://stash.wiki/rules/rule-types)。

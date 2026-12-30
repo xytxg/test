@@ -1,7 +1,7 @@
 # ProxyDomain.txt - Stash compatible rules
 # Extracted from original Proxy.list; domain/IP optimized; other rules preserved.
 # Upstream: https://github.com/Rabbit-Spec/Surge/tree/Master/Rules
-# Snapshot generated 2026-12-27; re-generate after upstream updates.
+# Snapshot generated 2026-12-30; re-generate after upstream updates.
 
 +.snbforums.com
 +.asuswrt-merlin.net
@@ -29,6 +29,7 @@ adblogger.vk.ru
 adeventtracker.spotify.com
 adfstat.yandex.ru
 adobeereg.com
+ads-api.twitter.com
 ads-gate.wildberries.ru
 ads-img.mozilla.org
 ads-integration.rustore.ru
@@ -118,7 +119,6 @@ courses.myecnu.org
 crl.versign.net
 databank.worldbank.org
 datarouter.apps.netherrealm.com
-dc.applicationinsights.azure.com
 dc.services.visualstudio.com
 deribit.cdn.prismic.io
 deutschewelle.h-cdn.com
@@ -147,7 +147,6 @@ informer.yandex.ru
 licdn.cn.cdn20.com
 link.theplatform.com
 live-patreon-marketing.pantheonsite.io
-live.applicationinsights.azure.com
 log.strm.yandex.ru
 loyalnost-adv.ozon.ru
 marketing-info.wildberries.ru
@@ -177,6 +176,7 @@ ntppool2.time.nl
 o1158394.ingest.us.sentry.io
 o207216.ingest.sentry.io
 o207216.ingest.us.sentry.io
+o30969.ingest.us.sentry.io
 o33249.ingest.sentry.io
 o33249.ingest.us.sentry.io
 o4504926511693824.ingest.sentry.io
@@ -218,7 +218,6 @@ rsshub.umzzz.com
 rsshub.woodland.cafe
 rsshub2.asailor.org
 rt.services.visualstudio.com
-sa78gs.wpc.edgecastcdn.net
 sentry-ng.g.smailru.net
 sentry.dev-my.com
 sentry.dev-my.games
@@ -231,7 +230,6 @@ sentry.ppy.sh
 sentry.rustore.ru
 sentry.viqeo.tv
 sentry.wb.ru
-sni1dcb6gl.wpc.edgecastcdn.net
 srch-telemeter10.g.smailru.net
 stacks.vk-portal.net
 stats.avito.ru
@@ -240,6 +238,8 @@ stats.dev.telega.info
 stats.rustore.ru
 stats.telega.info
 stats.vk-portal.net
+stats.wordpress.com
+stats.wp.com
 stdtime.gov.hk
 straitsx-826709081262441084-b790f87a2ae6fd417434295.freshchat.com
 supercell.helpshift.com
@@ -260,9 +260,9 @@ widgets.stripst.com
 wrds-www.wharton.upenn.edu
 ws.audioscrobbler.com
 xapi.ozon.by
-xapi.ozon.com
 xapi.ozon.com.by
 xapi.ozon.com.kz
+xapi.ozon.com
 xapi.ozon.kz
 xapi.ozon.ru
 xapi.ozonru.me
@@ -880,6 +880,7 @@ zftksc.launches.appsflyersdk.com
 +.a-msedge.net
 +.a-normal-day.com
 +.a-teenz.com
++.a.mts.ru
 +.a0pple.net
 +.a1av.xyz
 +.a2z.com
@@ -1016,6 +1017,8 @@ zftksc.launches.appsflyersdk.com
 +.activpn.com
 +.actualidad-rt.com
 +.aculo.us
++.ad.games.dmm.com
++.ad.mail.ru
 +.ad69.com
 +.adam.jp
 +.adanaatikhaber.com
@@ -1036,6 +1039,7 @@ zftksc.launches.appsflyersdk.com
 +.addyoutube.com
 +.adelaidenow.com.au
 +.adfox.ru
++.adfox.yandex.ru
 +.adgoogle.net
 +.adguard-dns.com
 +.adguard-dns.io
@@ -1186,12 +1190,23 @@ zftksc.launches.appsflyersdk.com
 +.adpl.org.hk
 +.adporn.cc
 +.adpornu.xyz
++.ads-api.duolingo.com
++.ads-api.tiktok.com
 +.ads-pixiv.net
++.ads-sg.tiktok.com
 +.ads-twitter.com
++.ads.sber.ru
++.ads.tiktok.com
++.ads.viqeo.tv
++.ads.yahoo.com
++.ads.yandex.ru
++.ads.yandex
++.ads.youtube.com
 +.adsadvisor.io
 +.adsense.com
 +.adsensecustomsearchads.com
 +.adsenseformobileapps.com
++.adservice.google.com
 +.adsgram.ai
 +.adskcloud.com
 +.adskcloud.net
@@ -1202,6 +1217,7 @@ zftksc.launches.appsflyersdk.com
 +.adtcc.com
 +.adtidy.net
 +.adtidy.org
++.adtrafficquality.google
 +.adult
 +.adult-doujin-free-information-bureau.officialblog.jp
 +.adult-h.com
@@ -1262,6 +1278,9 @@ zftksc.launches.appsflyersdk.com
 +.adultvideodump.com
 +.adultvideotop.com
 +.adultvirtualworlds.net
++.adv.vk.com
++.adv.yandex.com
++.adv.yandex.ru
 +.advancediddetection.com
 +.advanscene.com
 +.adventofcode.com
@@ -1269,6 +1288,8 @@ zftksc.launches.appsflyersdk.com
 +.advertfan.com
 +.advertisercommunity.com
 +.advertiserscommunity.com
++.advertising.adobe.com
++.advertising.apple.com
 +.adwords-community.com
 +.adwords.com
 +.adwordsexpress.com
@@ -1620,12 +1641,12 @@ zftksc.launches.appsflyersdk.com
 +.aliasvisualizationstudio.com
 +.aliaswavefront.com
 +.alibabacloud.co.in
-+.alibabacloud.com
 +.alibabacloud.com.au
 +.alibabacloud.com.hk
 +.alibabacloud.com.my
 +.alibabacloud.com.sg
 +.alibabacloud.com.tw
++.alibabacloud.com
 +.alibabacloudsso.com
 +.alicloud.com
 +.alienware.ae
@@ -1771,6 +1792,7 @@ zftksc.launches.appsflyersdk.com
 +.alpherafs.in
 +.alpherafs.my
 +.alpinelinux.org
++.alt-ad.mail.ru
 +.alt.com
 +.altera.co.jp
 +.altera.com
@@ -1962,6 +1984,7 @@ zftksc.launches.appsflyersdk.com
 +.amzndns.net
 +.amzndns.org
 +.amznl.com
++.an.yandex.ru
 +.anacams.com
 +.anaconda.cloud
 +.anaconda.com
@@ -1984,6 +2007,13 @@ zftksc.launches.appsflyersdk.com
 +.analscreen.com
 +.analtime.org
 +.analvids.com
++.analytics-alv.google.com
++.analytics-sg.tiktok.com
++.analytics.cloud.unity3d.com
++.analytics.facebook.com
++.analytics.tiktok.com
++.analytics.vk.com
++.analytics.vpc.duolingo.com
 +.analytictech.com
 +.anandtech.com
 +.anatomy.tv
@@ -2113,6 +2143,7 @@ zftksc.launches.appsflyersdk.com
 +.apat1989.org
 +.apexlegends.com
 +.apexprint.com.hk
++.api-adservices.apple.com
 +.api-extractor.com
 +.api.ai
 +.api.moomoobull.com
@@ -2486,12 +2517,17 @@ zftksc.launches.appsflyersdk.com
 +.applezh.com
 +.applf.com
 +.applfe.com
++.applicationinsights.azure.com
 +.applicationinsights.io
 +.applicationinsights.net
 +.applle.com
 +.applw.com
 +.appmedia.jp
 +.appmediagroup.com
++.appmetrica.yandex.com
++.appmetrica.yandex.net
++.appmetrica.yandex.ru
++.appmetrica.yango.com
 +.approvedusedbmw.com
 +.apps.evozi.com
 +.apps5.oingo.com
@@ -4888,6 +4924,7 @@ zftksc.launches.appsflyersdk.com
 +.brotli.org
 +.brourou.com
 +.browser.events.data.msn.cn
++.browser.events.data.msn.com
 +.browser.kagi.com
 +.browser.run
 +.browserleaks.com
@@ -4896,6 +4933,7 @@ zftksc.launches.appsflyersdk.com
 +.brutaltgp.com
 +.bs-adreview.com
 +.bs-awh.ne.jp
++.bs.yandex.ru
 +.bsappapi.cc
 +.bsappapi.com
 +.bscdnweb.com
@@ -5120,6 +5158,7 @@ zftksc.launches.appsflyersdk.com
 +.cadmep.com
 +.cadoverlay.com
 +.cadren.com
++.cafe.github.com
 +.cafr.ca
 +.cai21.xyz
 +.caice.com
@@ -5467,6 +5506,7 @@ zftksc.launches.appsflyersdk.com
 +.cdnvideohub.com
 +.cdnxxx-proxy.co
 +.cdnxxx-proxy.xyz
++.cdp.cloud.unity3d.com
 +.cdp1998.org
 +.cdp2006.org
 +.cdpeu.org
@@ -5894,6 +5934,7 @@ zftksc.launches.appsflyersdk.com
 +.claudeusercontent.com
 +.clawhub.ai
 +.clck.ru
++.clck.yandex.ru
 +.clco.cc
 +.cldr.unicode.org
 +.clearasil.us
@@ -5905,6 +5946,7 @@ zftksc.launches.appsflyersdk.com
 +.click-url.com
 +.clickedu.co.uk
 +.clickserve.cc-dt.com
++.clickstream.sberbank.ru
 +.climate-server.com
 +.cline.bot
 +.clinica-tibet.ru
@@ -6123,6 +6165,8 @@ zftksc.launches.appsflyersdk.com
 +.collection-3d.com
 +.collectionofbestporn.com
 +.collective99.com
++.collector.github.com
++.collector.xhamster.com
 +.colleee.net
 +.collegejournal.com
 +.collegepornonly.com
@@ -6182,6 +6226,7 @@ zftksc.launches.appsflyersdk.com
 +.conair.me
 +.conan.xxx
 +.conda.io
++.config.uca.cloud.unity3d.com
 +.connaissancesfinancierespratiques.ca
 +.connect-in-canada.com
 +.connectcommerce.hk
@@ -6272,6 +6317,7 @@ zftksc.launches.appsflyersdk.com
 +.cotweet.com
 +.cougarsexmovies.com
 +.counter.social
++.counter.yandex.ru
 +.coupang.com
 +.coupangcdn.com
 +.couplecam.co.uk
@@ -6611,6 +6657,7 @@ zftksc.launches.appsflyersdk.com
 +.data-tscbank.ru
 +.data-vocabulary.org
 +.data.com
++.data.microsoft.com
 +.data18.com
 +.databank.ru
 +.datacloudmy.com
@@ -7766,6 +7813,7 @@ zftksc.launches.appsflyersdk.com
 +.e-szigno.hu
 +.e-tugra.com
 +.e-zone.com.hk
++.e.mindbox.ru
 +.e123.hk
 +.e5.sk
 +.e53w.com
@@ -9044,6 +9092,7 @@ zftksc.launches.appsflyersdk.com
 +.fcebook.com
 +.fcebookk.com
 +.fcfacebook.com
++.fcmatch.google.com
 +.fcw.xxx
 +.fcww0.com
 +.fdacebook.info
@@ -9941,6 +9990,7 @@ zftksc.launches.appsflyersdk.com
 +.g.ai
 +.g.co
 +.g.dev
++.g.mindbox.ru
 +.g.page
 +.g0v.social
 +.g1.com.br
@@ -10148,6 +10198,7 @@ zftksc.launches.appsflyersdk.com
 +.gemfire.net
 +.gemfury.com
 +.gemini.com
++.gemini.yahoo.com
 +.gemma.ai
 +.gen.lib.rus.ec
 +.genbank.ru
@@ -10782,6 +10833,7 @@ zftksc.launches.appsflyersdk.com
 +.google.ws
 +.googleacquisitionmigration.com
 +.googleadapis.com
++.googleadapis.l.google.com
 +.googleads-cn.com
 +.googleads.com
 +.googleadservices-cn.com
@@ -10920,6 +10972,8 @@ zftksc.launches.appsflyersdk.com
 +.grannylovesyoungcock.com
 +.grannytube.net
 +.granulate.io
++.graph-fallback.instagram.com
++.graph.instagram.com
 +.graph.org
 +.grapheneos.app
 +.grapheneos.ca
@@ -12190,6 +12244,9 @@ zftksc.launches.appsflyersdk.com
 +.i818hk.com
 +.i91dz.com
 +.iaablog.com
++.iad.apple.com
++.iads.unity3d.com
++.iadsdk.apple.com
 +.iafd.com
 +.iam.soy
 +.iamakamai.com
@@ -12748,6 +12805,7 @@ zftksc.launches.appsflyersdk.com
 +.insiderintelligence.com
 +.insidevoa.com
 +.insight.tech
++.insights-collector.gog.com
 +.instaadder.com
 +.instabang.com
 +.instachecker.com
@@ -12805,6 +12863,7 @@ zftksc.launches.appsflyersdk.com
 +.institut-tibetain.org
 +.instituteofwar.org
 +.insuyo.xyz
++.int-azure-api.net
 +.intagram.com
 +.intagrm.com
 +.intc.com
@@ -14582,6 +14641,8 @@ zftksc.launches.appsflyersdk.com
 +.localxlist.org
 +.lockestek.com
 +.lockobank.ru
++.log-upload-os.hoyoverse.com
++.log.dzen.ru
 +.log.rw
 +.logi.com
 +.logicool.co.jp
@@ -14863,6 +14924,7 @@ zftksc.launches.appsflyersdk.com
 +.mahajantech.com
 +.mahjongsoul.com
 +.maidonanews.jp
++.mail-ads.google.com
 +.mail-carrotquest.io
 +.mail.com
 +.mail.ru
@@ -14975,6 +15037,7 @@ zftksc.launches.appsflyersdk.com
 +.marketing-cloud.com
 +.marketing-nirvana.com
 +.marketingcloud.com
++.marketingplatform.google.com
 +.marketo.co.uk
 +.marketo.com
 +.marketo.net
@@ -15183,6 +15246,7 @@ zftksc.launches.appsflyersdk.com
 +.mayijiejie.com
 +.maying.co
 +.mbeats-tech.com
++.mc.yandex.ru
 +.mcadforums.com
 +.mcaf.ee
 +.mcafee.com
@@ -15380,6 +15444,11 @@ zftksc.launches.appsflyersdk.com
 +.meteorshowersonline.com
 +.meteum.ai
 +.metib.ru
++.metrics.duolingo.com
++.metrics.viqeo.tv
++.metrika.yandex.com
++.metrika.yandex.net
++.metrika.yandex.ru
 +.metro.co.uk
 +.metro.taipei
 +.metrolife.ca
@@ -15973,6 +16042,7 @@ zftksc.launches.appsflyersdk.com
 +.mobile-icq.com
 +.mobile.de
 +.mobile01.com
++.mobileads.google.com
 +.mobilefacebook.com
 +.mobileicq.com
 +.mobileid.ru
@@ -16293,6 +16363,9 @@ zftksc.launches.appsflyersdk.com
 +.mrtweet.com
 +.mrvideosdesexo.xxx
 +.ms-studiosmedia.com
++.ms.dzen.ru
++.ms.vk.com
++.ms.vk.ru
 +.ms365surfaceoffer.com
 +.ms4dre.com
 +.msa-it.org
@@ -16660,6 +16733,7 @@ zftksc.launches.appsflyersdk.com
 +.namethatpornad.com
 +.namu.wiki
 +.nan-net.com
++.nano.org
 +.nanopool.org
 +.nantobank.co.jp
 +.nanyang.com
@@ -17625,6 +17699,7 @@ zftksc.launches.appsflyersdk.com
 +.oath.com
 +.oauthz.com
 +.objectarx.com
++.obs.mts.ru
 +.observable.net
 +.obsrvbl.com
 +.obutsumania.com
@@ -18104,6 +18179,7 @@ zftksc.launches.appsflyersdk.com
 +.paerosnen.club
 +.page.link
 +.page3.com
++.pagead.l.google.com
 +.pagecdn.com
 +.pagecdn.io
 +.pages.dev
@@ -18171,6 +18247,7 @@ zftksc.launches.appsflyersdk.com
 +.parstream.net
 +.parstream.org
 +.partmaker.com
++.partnerad.l.google.com
 +.partnerstack.xyz
 +.partylikeits1986.org
 +.pascherbeatsmonster.com
@@ -18475,6 +18552,8 @@ zftksc.launches.appsflyersdk.com
 +.peoplenews.tw
 +.peopo.org
 +.pepabo.com
++.perf-events.cloud.unity3d.com
++.perf.cloud.unity3d.com
 +.perfect-privacy.com
 +.perfectgirls.net
 +.perfectgonzo.com
@@ -18654,6 +18733,7 @@ zftksc.launches.appsflyersdk.com
 +.pixapp.net
 +.pixar.com
 +.pixate.com
++.pixel.facebook.com
 +.pixeldrain.com
 +.pixelqi.com
 +.pixfs.net
@@ -19257,6 +19337,7 @@ zftksc.launches.appsflyersdk.com
 +.prayforchina.net
 +.prcleader.org
 +.prcm.jp
++.prd-lender.cdp.internal.unity3d.com
 +.pre-bmwgroup.jobs
 +.predb.me
 +.predictivetechnologies.com
@@ -19652,6 +19733,7 @@ zftksc.launches.appsflyersdk.com
 +.qzav.tv
 +.r-pool.net
 +.r-project.org
++.r.mail.ru
 +.r0.ru
 +.r01.ru
 +.r10s.com
@@ -19670,6 +19752,7 @@ zftksc.launches.appsflyersdk.com
 +.rabbitsreviews.com
 +.rabota.by
 +.racked.com
++.radar.imgsmail.ru
 +.radeon.com
 +.radgametools.com
 +.radian6.com
@@ -19952,7 +20035,9 @@ zftksc.launches.appsflyersdk.com
 +.regiongold.com
 +.registerhulu.com
 +.registeridm.com
++.regprivate.ru
 +.reiporno.com
++.relap.mail.ru
 +.relateiq.com
 +.religionnews.com
 +.remirepo.net
@@ -20339,6 +20424,7 @@ zftksc.launches.appsflyersdk.com
 +.s-nbcnews.com
 +.s-rewards.hk
 +.s-xoom.com
++.s.mindbox.ru
 +.s.team
 +.s1s1s1.com
 +.s2csntp.miz.nao.ac.jp
@@ -20701,7 +20787,6 @@ zftksc.launches.appsflyersdk.com
 +.serverlesslibrary.net
 +.services-apple.net
 +.services-exchange.com
-+.services.googleapis.cn
 +.serviceshp.com
 +.servicetalk.io
 +.serving-sys.com
@@ -21855,6 +21940,7 @@ zftksc.launches.appsflyersdk.com
 +.starott.com
 +.starp2p.com
 +.starplus.com
++.starrails.com
 +.starship-ent.com
 +.starsze.icu
 +.start.com
@@ -21927,6 +22013,7 @@ zftksc.launches.appsflyersdk.com
 +.steemit.com
 +.steezylist.com
 +.steganos.com
++.stel.com
 +.stellasora.global
 +.stellasora.jp
 +.stepdaughter.love
@@ -22339,6 +22426,8 @@ zftksc.launches.appsflyersdk.com
 +.tardigrade.io
 +.target
 +.target.com
++.target.my.com
++.target.vk.ru
 +.targetimg1.com
 +.tarkov.com
 +.taronews.tw
@@ -22464,6 +22553,7 @@ zftksc.launches.appsflyersdk.com
 +.telegramdownload.com
 +.telekom.com
 +.telekom.de
++.telemetry.microsoft.com
 +.telemundo.com
 +.telerik.com
 +.telesco.pe
@@ -22862,6 +22952,9 @@ zftksc.launches.appsflyersdk.com
 +.tiktok.com
 +.tiktokcdn-eu.com
 +.tiktokcdn-us.com
++.tiktokcdn-us.com.edgesuite.net
++.tiktokcdn.com.akamaized.net
++.tiktokcdn.com.edgesuite.net
 +.tiktokd.net
 +.tiktokd.org
 +.tiktokeu-cdn.com
@@ -22871,6 +22964,8 @@ zftksc.launches.appsflyersdk.com
 +.tiktokshop.com
 +.tiktokstaticb.com
 +.tiktokv.com
++.tiktokv.com.edgekey.net
++.tiktokv.com.edgesuite.net
 +.tiktokv.eu
 +.tiktokv.us
 +.tiktokvapp.com
@@ -23000,6 +23095,7 @@ zftksc.launches.appsflyersdk.com
 +.toomadporn.pro
 +.toon-3d.com
 +.toonsexblog.com
++.top-fwz1.mail.ru
 +.top.tv
 +.top100nl.net
 +.top100sexgames.com
@@ -23098,7 +23194,9 @@ zftksc.launches.appsflyersdk.com
 +.tr.com
 +.trace-flow.ru
 +.tracfone.com
++.tracker-api.my.com
 +.tracker.gg
++.tracker.my.com
 +.tracker.network
 +.tracking-location.com
 +.tradeup.com
@@ -23639,6 +23737,7 @@ zftksc.launches.appsflyersdk.com
 +.uniswap.org
 +.united.ru
 +.unity.com
++.unityads.unity3d.com
 +.universalbeijingresort.com
 +.universalhorrorunleashed.com
 +.universalkidsresort.com
@@ -23736,6 +23835,7 @@ zftksc.launches.appsflyersdk.com
 +.usvimosquito.com
 +.usvimosquitoproject.com
 +.utdstc.com
++.utopia.cool
 +.utopianpal.com
 +.uug22.com
 +.uug23.com
@@ -23793,6 +23893,7 @@ zftksc.launches.appsflyersdk.com
 +.v2.hysteria.network
 +.v2ex.co
 +.v2ex.com
++.v2ex.pro
 +.v2fly.org
 +.v2ph.com
 +.v2ray.com
@@ -25217,6 +25318,7 @@ zftksc.launches.appsflyersdk.com
 +.wimpmusic.com
 +.windows
 +.windows-int.net
++.windows-ppe.net
 +.windows.com
 +.windows.net
 +.windows.nl
@@ -26534,11 +26636,16 @@ zftksc.launches.appsflyersdk.com
 +.youtube.co.id
 +.youtube.co.il
 +.youtube.co.in
++.youtube.co.it
 +.youtube.co.jp
 +.youtube.co.ke
 +.youtube.co.kr
 +.youtube.co.ma
++.youtube.co.me
++.youtube.co.ni
++.youtube.co.nl
 +.youtube.co.nz
++.youtube.co.rs
 +.youtube.co.th
 +.youtube.co.tz
 +.youtube.co.ug
@@ -26556,6 +26663,7 @@ zftksc.launches.appsflyersdk.com
 +.youtube.com.br
 +.youtube.com.by
 +.youtube.com.co
++.youtube.com.cy
 +.youtube.com.do
 +.youtube.com.ec
 +.youtube.com.ee
@@ -26569,6 +26677,7 @@ zftksc.launches.appsflyersdk.com
 +.youtube.com.hr
 +.youtube.com.jm
 +.youtube.com.jo
++.youtube.com.kh
 +.youtube.com.kw
 +.youtube.com.lb
 +.youtube.com.lv
@@ -26601,6 +26710,7 @@ zftksc.launches.appsflyersdk.com
 +.youtube.cz
 +.youtube.de
 +.youtube.dk
++.youtube.ec
 +.youtube.ee
 +.youtube.es
 +.youtube.fi
@@ -26609,8 +26719,10 @@ zftksc.launches.appsflyersdk.com
 +.youtube.gr
 +.youtube.gt
 +.youtube.hk
++.youtube.hn
 +.youtube.hr
 +.youtube.hu
++.youtube.id
 +.youtube.ie
 +.youtube.in
 +.youtube.iq
@@ -26621,6 +26733,7 @@ zftksc.launches.appsflyersdk.com
 +.youtube.kr
 +.youtube.kz
 +.youtube.la
++.youtube.li
 +.youtube.lk
 +.youtube.lt
 +.youtube.lu
@@ -26662,6 +26775,7 @@ zftksc.launches.appsflyersdk.com
 +.youtube.ug
 +.youtube.uy
 +.youtube.vn
++.youtubebrandcast.com
 +.youtubecisco.com
 +.youtubeeducation.com
 +.youtubefanfest.com
@@ -26674,6 +26788,8 @@ zftksc.launches.appsflyersdk.com
 +.youtubego.in
 +.youtubekids.com
 +.youtubemobilesupport.com
++.youtubemusic.com
++.youtubetv.com
 +.youversion.com
 +.youversionapi.com
 +.youwin.com
@@ -26687,6 +26803,7 @@ zftksc.launches.appsflyersdk.com
 +.ysav184.xyz
 +.ysg-link.sbs
 +.yskg-ber.buzz
++.ysm.yahoo.com
 +.ysporn.com
 +.ysx-mm.com
 +.yt.be
