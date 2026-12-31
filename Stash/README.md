@@ -1,6 +1,6 @@
 # Surge-EN → Stash 兼容版
 
-基于 [Rabbit-Spec/Surge 的 Surge-EN.conf](https://github.com/Rabbit-Spec/Surge/blob/Master/Conf/Spec/Surge-EN.conf)（当前参考 2026-11-29 / v6.0.3）；转换为 **Stash 原生 YAML**，保留核心分流策略、6 地区自动测速组、服务组及原规则优先级。
+基于 [Rabbit-Spec/Surge 的 Surge-EN.conf](https://github.com/Rabbit-Spec/Surge/blob/Master/Conf/Spec/Surge-EN.conf)（当前参考 2027-01-01 / v6.0.5）；转换为 **Stash 原生 YAML**，保留核心分流策略、6 地区自动测速组、服务组及原规则优先级。
 
 ## 导入主配置
 Stash → 配置文件 → 从 URL 下载：
@@ -396,3 +396,16 @@ China 域名新增 472、移除 2 条，共 108575 条；移除 ctdsb.clouddiffu
 上游提交 `efc5131013a622322e01bb7b54bb1c89c3c21725`：Proxy 新增 7 条 DOMAIN-SUFFIX，已等价转换为 `+.` 域名后缀，域名快照共 27071 条；13 条 IP 和 1 条 classical 规则不变。新增 adsbygoogle.com、blzstatic.com、nudeov.com、protobuf.dev、scriptcat.org、vneshtbank.ru、workbuddy.ai。其余 24 个变更文件仅更新时间注释。主配置、策略组、六地区筛选、DNS、规则优先级和本地订阅覆写方法保持原样，未启用默认禁用功能。
 
 已完成 19 个源文件及 12 个目标文件 SHA 核验、18 个完整规则源语法检查、8 份快照有序语义覆盖、YAML 结构与重复键、21 个策略组引用和循环、20 个 provider、31 条路由及唯一 MATCH 兜底检查；21 个公开 URL 可访问且与固定提交内容一致。仅静态校验通过，未进行 Stash 真机测试。
+
+
+## 2027-01-01 上游 v6.0.5 适配
+
+核对上游提交 `8c11fba4e8ea5a54eaf306ad3aeb8c93e27cafd0`（2 次提交、7 个文件变更），所有 Rules 与 Manual 文件 SHA 均未变化，8 份兼容快照无需重写。主配置更新版本及证书校验说明；解析后的 YAML 结构与上一版完全一致。
+
+- 上游六地区从 smart 改为 select；按用户明确要求，本兼容版继续保留六地区 url-test 自动测速及已修正筛选。此项为本地保留设置，与上游手动选择行为不同。
+- 上游移除 loglevel；保留现有 Stash warning 日志设置。UDP reject 改为大写 REJECT 并移动位置，语义未变，不复制 Surge 独有字段。
+- 上游 skip-server-cert-verify 改为 false；现有 Stash 配置已无证书校验绕过，继续使用原生 HTTP 引擎与原 Google 307 规则，不写入证书。
+- 新订阅 URL 仍是占位示例，继续使用本地 subscription-override.example.stoverride；默认禁用的广告规则仍禁用，不复制其 extended-matching。
+- Host-Sync 为 Sub-Store 脚本，当前配置和覆写未引用；其更新不启用或写入本配置。其他模板变化不影响本 EN 兼容版。
+
+19 个源文件和 12 个目标文件已核对 SHA；18 个完整规则源及 8 份快照有序语义覆盖通过。YAML 重复键、21 个组的引用/循环、20 个 provider、31 条路由及唯一 MATCH 兜底、21 个公开 URL 均通过静态检查。DNS、规则优先级、策略组及私有覆写方法保留；未进行 Stash 真机测试。官方依据：[策略组](https://stash.wiki/proxy-protocols/proxy-groups)、[MitM](https://stash.wiki/http-engine/mitm)。
