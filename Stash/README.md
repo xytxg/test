@@ -389,3 +389,10 @@ Proxy 域名新增 122、移除 5 条，共 27064 条，后缀逐条转换为 +.
 China 域名新增 472、移除 2 条，共 108575 条；移除 ctdsb.clouddiffuse.xyz 精确域名和 wang 后缀，保留 1 条 keyword，完整覆盖 108576 条源规则。新增域名包含广告和统计服务，但按上游归类保持 DIRECT，不启用默认禁用的广告拦截功能。其余 22 个变更文件仅更新时间戳；主配置、Manual、模块、图标及脚本未变，其余五个快照不重写。
 
 全部源文件固定在同一提交，19 个源文件及 12 个目标文件已核对 Git blob SHA。18 个完整规则源语法、8 个快照逐条语义覆盖及顺序、YAML 结构和重复键、21 个策略组引用及循环、20 个 provider、31 条路由目标和优先级、唯一 MATCH 兜底静态检查通过；21 个公开规则及配置 URL 可访问且内容与固定提交一致。修改文件另在发布前按提交 URL 校验。仅静态检查，未进行 Stash 实机测试。主配置、6 地区筛选、DNS、HTTP 重写、固定导入链接和私人订阅本地覆写方法保持不变。适配依据：[Stash 规则集](https://stash.wiki/rules/rule-set) / [规则类型](https://stash.wiki/rules/rule-types)。
+
+
+## 2026-12-31 规则同步
+
+上游提交 `efc5131013a622322e01bb7b54bb1c89c3c21725`：Proxy 新增 7 条 DOMAIN-SUFFIX，已等价转换为 `+.` 域名后缀，域名快照共 27071 条；13 条 IP 和 1 条 classical 规则不变。新增 adsbygoogle.com、blzstatic.com、nudeov.com、protobuf.dev、scriptcat.org、vneshtbank.ru、workbuddy.ai。其余 24 个变更文件仅更新时间注释。主配置、策略组、六地区筛选、DNS、规则优先级和本地订阅覆写方法保持原样，未启用默认禁用功能。
+
+已完成 19 个源文件及 12 个目标文件 SHA 核验、18 个完整规则源语法检查、8 份快照有序语义覆盖、YAML 结构与重复键、21 个策略组引用和循环、20 个 provider、31 条路由及唯一 MATCH 兜底检查；21 个公开 URL 可访问且与固定提交内容一致。仅静态校验通过，未进行 Stash 真机测试。
