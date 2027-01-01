@@ -409,3 +409,12 @@ China 域名新增 472、移除 2 条，共 108575 条；移除 ctdsb.clouddiffu
 - Host-Sync 为 Sub-Store 脚本，当前配置和覆写未引用；其更新不启用或写入本配置。其他模板变化不影响本 EN 兼容版。
 
 19 个源文件和 12 个目标文件已核对 SHA；18 个完整规则源及 8 份快照有序语义覆盖通过。YAML 重复键、21 个组的引用/循环、20 个 provider、31 条路由及唯一 MATCH 兜底、21 个公开 URL 均通过静态检查。DNS、规则优先级、策略组及私有覆写方法保留；未进行 Stash 真机测试。官方依据：[策略组](https://stash.wiki/proxy-protocols/proxy-groups)、[MitM](https://stash.wiki/http-engine/mitm)。
+
+
+## 2027-01-01 规则同步（1497639）
+
+同步上游提交 `1497639cf23b1c4ab050561b717883bace9dce5b`：AIGC 新增 33、删除 2 条，现为 614 条 classical；China 新增 47 条后缀，现为 108622 条 domain 与 1 条 classical；ChinaCIDR 新增 22、删除 19 条，现为 5431 条 IPv4/IPv6 网段，完整保留上游范围扩大和合并；Proxy 新增 tt.ru 后缀，现为 27072 条 domain、13 条 IP 与 1 条 classical。其余 21 个变更文件仅更新时间注释。
+
+仅更新上述 4 份快照及文档、基准。主配置 v6.0.5、分流优先级、六地区筛选与测速、DNS 和本地订阅覆写方法保持不变；未启用默认禁用功能。
+
+已完成 19 个源文件及 12 个目标文件 SHA 核验、18 个完整规则源语法检查、8 份快照有序语义覆盖、YAML 重复键、21 个策略组引用及循环、20 个 provider、31 条路由及唯一 MATCH 检查。21 个公开 URL 可访问并与固定提交内容一致。仅静态校验通过，未进行 Stash 真机测试。[规则格式官方文档](https://stash.wiki/rules/rule-set)。
